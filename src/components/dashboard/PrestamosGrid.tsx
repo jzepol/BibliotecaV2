@@ -25,6 +25,7 @@ interface Prestamo {
 export default function PrestamosGrid() {
   const [prestamos, setPrestamos] = useState<Prestamo[]>([])
   const [filtro, setFiltro] = useState('')
+  const [filtroEstado, setFiltroEstado] = useState<'TODOS' | 'ACTIVO' | 'DEVUELTO'>('TODOS')
   const [paginaActual, setPaginaActual] = useState(0)
   const elementosPorPagina = 10
 
@@ -41,10 +42,12 @@ export default function PrestamosGrid() {
   const filtrados = prestamos.filter((p) => {
     const nombreCompleto = `${p.asociado.apellido} ${p.asociado.nombre}`.toLowerCase()
     const tituloLibro = p.libro.titulo.toLowerCase()
-    return (
-      nombreCompleto.includes(filtro.toLowerCase()) ||
+    const cumpleFiltroTexto = nombreCompleto.includes(filtro.toLowerCase()) ||
       tituloLibro.includes(filtro.toLowerCase())
-    )
+    
+    const cumpleFiltroEstado = filtroEstado === 'TODOS' || p.estado === filtroEstado
+    
+    return cumpleFiltroTexto && cumpleFiltroEstado
   })
 
   const totalPaginas = Math.ceil(filtrados.length / elementosPorPagina)
@@ -89,15 +92,28 @@ export default function PrestamosGrid() {
 
       <div className="dashboard-navigation">
         <h2 className='devolucion'>Devolución</h2>
-        <input
-          type="text"
-          placeholder="Buscar por asociado o libro"
-          value={filtro}
-          onChange={(e) => {
-            setFiltro(e.target.value)
-            setPaginaActual(0)
-          }}
-        />
+        <div className="filtros">
+          <input
+            type="text"
+            placeholder="Buscar por asociado o libro"
+            value={filtro}
+            onChange={(e) => {
+              setFiltro(e.target.value)
+              setPaginaActual(0)
+            }}
+          />
+          <select
+            value={filtroEstado}
+            onChange={(e) => {
+              setFiltroEstado(e.target.value as 'TODOS' | 'ACTIVO' | 'DEVUELTO')
+              setPaginaActual(0)
+            }}
+          >
+            <option value="TODOS">Todos los estados</option>
+            <option value="ACTIVO">Activos</option>
+            <option value="DEVUELTO">Devueltos</option>
+          </select>
+        </div>
       </div>
 
       <div className="tabla-scroll">
