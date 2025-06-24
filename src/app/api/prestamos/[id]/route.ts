@@ -90,8 +90,29 @@ export async function PATCH(req: NextRequest) {
 
   try {
     const body = await req.json()
-    const { estado } = body
+    // Lógica de renovación
+    if (body.accion === 'RENOVAR') {
+      const prestamo = await prisma.prestamo.findUnique({ where: { id } })
+      if (!prestamo) {
+        return NextResponse.json({ error: 'Préstamo no encontrado' }, { status: 404 })
+      }
+      const nuevaFechaFin = new Date(prestamo.fechaFin || new Date())
+      nuevaFechaFin.setDate(nuevaFechaFin.getDate() + 30)
+      const renovado = await prisma.prestamo.update({
+        where: { id },
+        data: {
+          fechaFin: nuevaFechaFin,
+          estado: 'ACTIVO',
+        },
+        include: {
+          asociado: true,
+          libro: true,
+        },
+      })
+      return NextResponse.json(convertirBigInt(renovado))
+    }
 
+    const { estado } = body
     if (!estado || !Object.values(EstadoPrestamo).includes(estado)) {
       return NextResponse.json(
         { error: 'Estado inválido' },

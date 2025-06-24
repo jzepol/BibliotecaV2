@@ -13,6 +13,17 @@ export async function GET(req: NextRequest) {
     const url = new URL(req.url)
     const activos = url.searchParams.get('activos')
 
+    // 1. Actualizar préstamos vencidos
+    const now = new Date()
+    const prisma = (await import('@/lib/prisma')).prisma
+    await prisma.prestamo.updateMany({
+      where: {
+        estado: 'ACTIVO',
+        fechaFin: { lt: now },
+      },
+      data: { estado: 'VENCIDO' },
+    })
+
     let prestamos
     if (activos === 'true') {
       prestamos = await obtenerPrestamosActivos()

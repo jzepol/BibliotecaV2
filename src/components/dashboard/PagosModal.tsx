@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import '@/styles/components/PagosModal.css'
 
 type MesEnum =
+  | 'INSCRIPCION'
   | 'ENERO' | 'FEBRERO' | 'MARZO' | 'ABRIL' | 'MAYO' | 'JUNIO'
   | 'JULIO' | 'AGOSTO' | 'SEPTIEMBRE' | 'OCTUBRE' | 'NOVIEMBRE' | 'DICIEMBRE'
 
@@ -33,6 +34,7 @@ export default function PagosModal({
   const [pagosEditados, setPagosEditados] = useState<Record<MesEnum, Pago>>({} as Record<MesEnum, Pago>)
 
   const mesesEnum: MesEnum[] = [
+    'INSCRIPCION',
     'ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO',
     'JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'
   ]
@@ -109,7 +111,7 @@ export default function PagosModal({
         <tbody>
   {pagosPorMes.map(p => (
     <tr key={p.mes}>
-      <td>{p.mes.charAt(0) + p.mes.slice(1).toLowerCase()}</td>
+      <td>{p.mes === 'INSCRIPCION' ? 'Inscripción' : p.mes.charAt(0) + p.mes.slice(1).toLowerCase()}</td>
       <td>
         <select
           value={pagosEditados[p.mes]?.estado || p.estado}

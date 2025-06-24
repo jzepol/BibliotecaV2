@@ -145,3 +145,30 @@ tr:hover {
 .btn-agregar-socixs:hover {
   background-color: #ff3bef;
 }
+
+.asociados-header select {
+  padding: 0.5rem 1.2rem;
+  border-radius: 8px;
+  border: 1.5px solid #53107F;
+  background: #f7f3ff;
+  color: #53107F;
+  font-size: 1rem;
+  font-weight: bold;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  box-shadow: 0 2px 6px rgba(83, 16, 127, 0.05);
+  cursor: pointer;
+}
+
+.asociados-header select:focus {
+  border-color: #ff3bef;
+  box-shadow: 0 0 0 2px #ff3bef33;
+}
+
+th:last-child, td:last-child {
+  text-align: right;
+}
+
+td:nth-child(5) {
+  min-width: 120px;
+}

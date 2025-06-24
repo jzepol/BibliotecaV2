@@ -1,6 +1,6 @@
 import { Evento } from '@prisma/client'
+import '@/styles/components/TalleresGrid.css'
 import Image from 'next/image'
-import '@/styles/components/ItemGrid.css'
 
 interface EventosGridProps {
   eventos?: Evento[]
@@ -9,43 +9,48 @@ interface EventosGridProps {
 }
 
 export default function EventosGrid({ eventos = [], onEdit, onDelete }: EventosGridProps) {
+  // Función para truncar texto
+  const truncate = (text: string, max: number) =>
+    text.length > max ? text.slice(0, max) + '…' : text;
+
   return (
-    <div className="grid-container">
-      {eventos.map((evento) => (
-        <div key={evento.id} className={`card evento-${evento.estado.toLowerCase()}`}>
-          {evento.imagenUrl ? (
-            <Image
-              src={evento.imagenUrl}
-              alt={evento.titulo}
-              width={500}
-              height={300}
-              style={{ objectFit: 'cover', width: '100%', height: 'auto' }}
-            />
-          ) : (
-            <div className="placeholder-img">Imagen pendiente</div>
-          )}
-          <h3>{evento.titulo}</h3>
-          <p>{evento.descripcion}</p>
-          <p className="fecha-evento">
-            {new Date(evento.fecha).toLocaleDateString('es-AR', {
-              day: '2-digit',
-              month: 'long',
-              year: 'numeric',
-            })}
-          </p>
-          <span className="estado">{evento.estado.replace('_', ' ')}</span>
-          <div className="card-actions">
-            <button
-              onClick={() =>
-                onEdit(evento)
-              }
-            >
-              Editar
-            </button>
-            <button onClick={() => onDelete(evento.id)}>Eliminar</button>
-          </div>
-        </div>
-      ))}
+    <div className="grid-talleres">
+      <h2>Listado de Eventos</h2>
+      <div className="tabla-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Miniatura</th>
+              <th>Título</th>
+              <th>Descripción</th>
+              <th>Fecha</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {eventos.map((evento) => (
+              <tr key={evento.id}>
+                <td>
+                  {evento.imagenUrl ? (
+                    <Image src={evento.imagenUrl} alt={evento.titulo} className="taller-miniatura" width={48} height={48} />
+                  ) : (
+                    <div className="taller-miniatura" style={{background:'#eee',display:'flex',alignItems:'center',justifyContent:'center'}}>—</div>
+                  )}
+                </td>
+                <td>{evento.titulo}</td>
+                <td title={evento.descripcion || ''}>{truncate(evento.descripcion || '', 80)}</td>
+                <td>{new Date(evento.fecha).toLocaleDateString()}</td>
+                <td>{evento.estado.replace('_', ' ')}</td>
+                <td>
+                  <button className="btn-accion" onClick={() => onEdit(evento)}>Editar</button>
+                  <button className="btn-accion eliminar" onClick={() => onDelete(evento.id)}>🗑️</button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }

@@ -25,7 +25,7 @@ interface Prestamo {
 export default function PrestamosGrid() {
   const [prestamos, setPrestamos] = useState<Prestamo[]>([])
   const [filtro, setFiltro] = useState('')
-  const [filtroEstado, setFiltroEstado] = useState<'TODOS' | 'ACTIVO' | 'DEVUELTO'>('TODOS')
+  const [filtroEstado, setFiltroEstado] = useState<'TODOS' | 'ACTIVO' | 'DEVUELTO' | 'VENCIDO'>('TODOS')
   const [paginaActual, setPaginaActual] = useState(0)
   const elementosPorPagina = 10
 
@@ -84,6 +84,32 @@ export default function PrestamosGrid() {
     }
   }
 
+  const renovarPrestamo = async (id: number) => {
+    const confirmar = confirm('¿Renovar este préstamo por 30 días más?')
+    if (!confirmar) return
+
+    try {
+      const res = await fetch(`/api/prestamos/${id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ accion: 'RENOVAR' })
+      })
+
+      if (res.ok) {
+        alert('Préstamo renovado correctamente ✅')
+        cargarPrestamos()
+      } else {
+        const data = await res.json()
+        alert(data.error || 'Error al renovar el préstamo ❌')
+      }
+    } catch (error) {
+      console.error('Error al renovar el préstamo:', error)
+      alert('Error al conectar con el servidor')
+    }
+  }
+
   return (
     <div className="grid-asociados">
       <h2>Gestión de Préstamos</h2>
@@ -105,13 +131,14 @@ export default function PrestamosGrid() {
           <select
             value={filtroEstado}
             onChange={(e) => {
-              setFiltroEstado(e.target.value as 'TODOS' | 'ACTIVO' | 'DEVUELTO')
+              setFiltroEstado(e.target.value as 'TODOS' | 'ACTIVO' | 'DEVUELTO' | 'VENCIDO')
               setPaginaActual(0)
             }}
           >
             <option value="TODOS">Todos los estados</option>
             <option value="ACTIVO">Activos</option>
             <option value="DEVUELTO">Devueltos</option>
+            <option value="VENCIDO">Vencidos</option>
           </select>
         </div>
       </div>
@@ -143,12 +170,36 @@ export default function PrestamosGrid() {
                   <td>{new Date(p.fechaFin).toLocaleDateString()}</td>
                   <td>
                     {p.estado === 'ACTIVO' && (
-                      <button
-                        className="btn-accion devolver"
-                        onClick={() => devolverPrestamo(p.id)}
-                      >
-                        Devolver
-                      </button>
+                      <>
+                        <button
+                          className="btn-accion devolver"
+                          onClick={() => devolverPrestamo(p.id)}
+                        >
+                          Devolver
+                        </button>
+                        <button
+                          className="btn-accion renovar"
+                          onClick={() => renovarPrestamo(p.id)}
+                        >
+                          Renovar
+                        </button>
+                      </>
+                    )}
+                    {p.estado === 'VENCIDO' && (
+                      <>
+                        <button
+                          className="btn-accion devolver"
+                          onClick={() => devolverPrestamo(p.id)}
+                        >
+                          Devolver
+                        </button>
+                        <button
+                          className="btn-accion renovar"
+                          onClick={() => renovarPrestamo(p.id)}
+                        >
+                          Renovar
+                        </button>
+                      </>
                     )}
                   </td>
                 </tr>

@@ -29,6 +29,7 @@ export default function AsociadosGrid() {
 
   const [asociadoParaPagos, setAsociadoParaPagos] = useState<Asociado | null>(null)
   const [asociadoSeleccionado, setAsociadoSeleccionado] = useState<Asociado | null>(null)
+  const [filtroCategoria, setFiltroCategoria] = useState<'TODOS' | 'ACTIVO' | 'JUVENIL' | 'CONTRIBUYENTE' | 'DE_BAJA'>('TODOS')
 
   useEffect(() => {
     fetch('/api/asociados/all')
@@ -38,10 +39,13 @@ export default function AsociadosGrid() {
 
   const filtrados = asociados.filter(a => {
     const busqueda = filtro.toLowerCase()
+    const cumpleFiltroCategoria = filtroCategoria === 'TODOS' || a.categoria === filtroCategoria
     return (
-      `${a.apellido} ${a.nombre}`.toLowerCase().includes(busqueda) ||
-      a.dni.toString().includes(busqueda) ||
-      a.telefono?.toString().includes(busqueda)
+      cumpleFiltroCategoria && (
+        `${a.apellido} ${a.nombre}`.toLowerCase().includes(busqueda) ||
+        a.dni.toString().includes(busqueda) ||
+        a.telefono?.toString().includes(busqueda)
+      )
     )
   })
 
@@ -82,9 +86,21 @@ export default function AsociadosGrid() {
     <div className="grid-asociados">
       <h2>Asociados</h2>
       <div className="asociados-header">
-  <a href="/asociarse" className="btn-agregar-socixs">➕ Agregar socixs</a>
-  
-</div>
+        <a href="/asociarse" className="btn-agregar-socixs">➕ Agregar socixs</a>
+        <select
+          value={filtroCategoria}
+          onChange={e => {
+            setFiltroCategoria(e.target.value as 'TODOS' | 'ACTIVO' | 'JUVENIL' | 'CONTRIBUYENTE' | 'DE_BAJA')
+            setPaginaActual(0)
+          }}
+        >
+          <option value="TODOS">Todas las categorías</option>
+          <option value="ACTIVO">Activos</option>
+          <option value="JUVENIL">Juveniles</option>
+          <option value="CONTRIBUYENTE">Contribuyentes</option>
+          <option value="DE_BAJA">De baja</option>
+        </select>
+      </div>
 
       <input
         type="text"

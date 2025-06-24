@@ -18,16 +18,24 @@ export default async function DashboardLayout({ children }: { children: ReactNod
           Bienvenido, {user.email} 👋
         </div>
         <nav className="dashboard-nav">
-          <Link href="/dashboard" className="dashboard-nav-link">
-            Inicio
+          <Link href="/dashboard/noticias" className="dashboard-nav-link">
+            Novedades
+          </Link>
+          <Link href="/dashboard/eventos" className="dashboard-nav-link">
+            Eventos
+          </Link>
+          <Link href="/dashboard/talleres" className="dashboard-nav-link">
+            Talleres
           </Link>
           <Link href="/dashboard/asociados" className="dashboard-nav-link">
-            Asociados
+            Socixs
           </Link>
           <Link href="/dashboard/catalogo" className="dashboard-nav-link">
-            Catalogo
+            Catálogo
           </Link>
-
+          <Link href="/dashboard/prestamos" className="dashboard-nav-link">
+            Préstamo
+          </Link>
         </nav>
       </div>
       {children}
