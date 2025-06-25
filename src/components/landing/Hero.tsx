@@ -8,6 +8,7 @@ import HeroEventos from './HeroEventos'
 import HeroTalleres from './HeroTalleres'
 import dynamic from 'next/dynamic'
 import HeroWhatsapp from './HeroWhatsapp'
+import HeroCatalogo from './HeroCatalogo'
 
 const OrganizacionesAmigas = dynamic(
   () => import('../OrganizacionesAmigas/OrganizacionesAmigas'),
@@ -25,6 +26,8 @@ export default function Hero() {
       ></div>
 
       <HeroContent />
+      
+      <HeroCatalogo />
       <hr className="hero-separator" />
 
       {!loading && (

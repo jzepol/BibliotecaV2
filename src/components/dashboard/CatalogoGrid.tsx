@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import '@/styles/components/CatalogoGrid.css'
 import LibrosForm from '@/components/forms/LibrosForm'
 
-interface Libro {
+export interface Libro {
   id: number
   ISBN?: string
   autor?: string
@@ -192,6 +192,19 @@ export default function CatalogoGrid() {
       {mostrarFormulario && (
         <LibrosForm onSuccess={cargarLibros} onClose={() => setMostrarFormulario(false)} />
       )}
+    </div>
+  )
+}
+
+// Nuevo componente reutilizable para mostrar un libro de forma compacta
+export function CatalogoItem({ libro }: { libro: Libro }) {
+  return (
+    <div className="catalogo-item-hero">
+      <div><b>{libro.titulo}</b>{libro.subtitulo ? `: ${libro.subtitulo}` : ''}</div>
+      <div>{libro.autor && <span>Autor: {libro.autor}</span>}</div>
+      <div>{libro.editorial && <span>Editorial: {libro.editorial}</span>}</div>
+      <div>{libro.fechaPublicacion && <span>Año: {libro.fechaPublicacion}</span>}</div>
+      {/* Puedes agregar más campos si lo deseas */}
     </div>
   )
 }

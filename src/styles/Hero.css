@@ -1,7 +1,7 @@
 /* HERO GENERAL */
 .hero {
   position: relative;
-  background-image: url('/img/Fondolineasok.webp');
+  background-image: url('/img/blurry-gradient-haikei.svg');
   background-repeat: no-repeat;
   background-size: cover;
   background-position: center;
@@ -274,11 +274,90 @@
   color: #d31670;
 }
 .hero-separator {
-  width: 100% !important;
-  height: 1rem !important;
-  display: block !important;
-  background: #53107F !important;
-  opacity: 0.2 !important;
-  margin: 1.8rem 0 0.3rem 0 !important;
-  padding-top: 0.5rem !important;
+  width: 60%;
+  height: 4px;
+  border: none;
+  margin: 2.5rem auto;
+  background: linear-gradient(90deg, #53107F 0%, #FEC10B 100%);
+  border-radius: 2px;
+  opacity: 0.8;
+  position: relative;
+}
+
+/* HERO CATALOGO */
+.hero-catalogo {
+  position: relative;
+  z-index: 10;
+  background: rgba(255,255,255,0.92);
+  border-radius: 16px;
+  box-shadow: 0 2px 12px rgba(83,16,127,0.07);
+  padding: 2rem 1rem 1.5rem 1rem;
+  margin: 2rem auto 2.5rem auto;
+  max-width: 900px;
+  text-align: center;
+}
+.hero-catalogo h2 {
+  color: #53107F;
+  font-size: 1.6rem;
+  font-weight: bold;
+  margin-bottom: 1.2rem;
+}
+.hero-catalogo input[type="text"] {
+  border: 1.5px solid #FEC10B;
+  border-radius: 8px;
+  padding: 0.7rem 1rem;
+  font-size: 1rem;
+  width: 100%;
+  max-width: 340px;
+  margin-bottom: 1.5rem;
+  outline: none;
+  transition: border 0.2s;
+}
+.hero-catalogo input[type="text"]:focus {
+  border: 2px solid #53107F;
+}
+.hero-catalogo .catalogo-items-hero {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+  justify-content: center;
+}
+.catalogo-item-hero {
+  background: #fffdf9;
+  border: 1.5px solid #FEC10B;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(83,16,127,0.06);
+  padding: 1.1rem 1rem 0.8rem 1rem;
+  min-width: 220px;
+  max-width: 270px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 1rem;
+  color: #222;
+  transition: box-shadow 0.2s, border 0.2s;
+}
+.catalogo-item-hero:hover {
+  border: 1.5px solid #53107F;
+  box-shadow: 0 4px 16px rgba(83,16,127,0.13);
+}
+.catalogo-item-hero b {
+  color: #53107F;
+  font-size: 1.08rem;
+}
+.catalogo-item-hero span {
+  color: #53107F;
+  font-weight: 500;
+}
+@media (max-width: 768px) {
+  .hero-catalogo {
+    padding: 1.2rem 0.5rem 1rem 0.5rem;
+    max-width: 98vw;
+  }
+  .catalogo-item-hero {
+    min-width: 160px;
+    max-width: 98vw;
+    font-size: 0.97rem;
+  }
 }
