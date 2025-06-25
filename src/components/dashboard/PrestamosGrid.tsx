@@ -27,6 +27,7 @@ export default function PrestamosGrid() {
   const [filtro, setFiltro] = useState('')
   const [filtroEstado, setFiltroEstado] = useState<'TODOS' | 'ACTIVO' | 'DEVUELTO' | 'VENCIDO'>('TODOS')
   const [paginaActual, setPaginaActual] = useState(0)
+  const [enviandoRecordatorios, setEnviandoRecordatorios] = useState(false)
   const elementosPorPagina = 10
 
   const cargarPrestamos = async () => {
@@ -110,6 +111,31 @@ export default function PrestamosGrid() {
     }
   }
 
+  const enviarRecordatoriosVencimiento = async () => {
+    const confirmar = confirm('¿Enviar recordatorios de vencimiento a préstamos que vencen en 2 días Y a préstamos ya vencidos?')
+    if (!confirmar) return
+
+    setEnviandoRecordatorios(true)
+    try {
+      const res = await fetch('/api/prestamos/check-vencimientos', {
+        method: 'POST'
+      })
+
+      const data = await res.json()
+      
+      if (res.ok) {
+        alert(`✅ ${data.message}`)
+      } else {
+        alert(`❌ Error: ${data.message}`)
+      }
+    } catch (error) {
+      console.error('Error al enviar recordatorios:', error)
+      alert('Error al conectar con el servidor')
+    } finally {
+      setEnviandoRecordatorios(false)
+    }
+  }
+
   return (
     <div className="grid-asociados">
       <h2>Gestión de Préstamos</h2>
@@ -140,6 +166,22 @@ export default function PrestamosGrid() {
             <option value="DEVUELTO">Devueltos</option>
             <option value="VENCIDO">Vencidos</option>
           </select>
+          <button
+            className="btn-accion recordatorios"
+            onClick={enviarRecordatoriosVencimiento}
+            disabled={enviandoRecordatorios}
+            style={{
+              backgroundColor: '#28a745',
+              color: 'white',
+              border: 'none',
+              padding: '8px 16px',
+              borderRadius: '4px',
+              cursor: enviandoRecordatorios ? 'not-allowed' : 'pointer',
+              opacity: enviandoRecordatorios ? 0.6 : 1
+            }}
+          >
+            {enviandoRecordatorios ? 'Enviando...' : '📧 Enviar Recordatorios (Vencidos + Próximos)'}
+          </button>
         </div>
       </div>
 
