@@ -143,45 +143,53 @@ export default function PrestamosGrid() {
       <PrestamosForm onSuccess={cargarPrestamos} />
 
       <div className="dashboard-navigation">
-        <h2 className='devolucion'>Devolución</h2>
+        <div className="devolucion-container">
+          <h2 className='devolucion'>Devolución</h2>
+        </div>
         <div className="filtros">
-          <input
-            type="text"
-            placeholder="Buscar por asociado o libro"
-            value={filtro}
-            onChange={(e) => {
-              setFiltro(e.target.value)
-              setPaginaActual(0)
-            }}
-          />
-          <select
-            value={filtroEstado}
-            onChange={(e) => {
-              setFiltroEstado(e.target.value as 'TODOS' | 'ACTIVO' | 'DEVUELTO' | 'VENCIDO')
-              setPaginaActual(0)
-            }}
-          >
-            <option value="TODOS">Todos los estados</option>
-            <option value="ACTIVO">Activos</option>
-            <option value="DEVUELTO">Devueltos</option>
-            <option value="VENCIDO">Vencidos</option>
-          </select>
-          <button
-            className="btn-accion recordatorios"
-            onClick={enviarRecordatoriosVencimiento}
-            disabled={enviandoRecordatorios}
-            style={{
-              backgroundColor: '#28a745',
-              color: 'white',
-              border: 'none',
-              padding: '8px 16px',
-              borderRadius: '4px',
-              cursor: enviandoRecordatorios ? 'not-allowed' : 'pointer',
-              opacity: enviandoRecordatorios ? 0.6 : 1
-            }}
-          >
-            {enviandoRecordatorios ? 'Enviando...' : '📧 Enviar Recordatorios (Vencidos + Próximos)'}
-          </button>
+          <div className="filtro-estado">
+            <select
+              value={filtroEstado}
+              onChange={(e) => {
+                setFiltroEstado(e.target.value as 'TODOS' | 'ACTIVO' | 'DEVUELTO' | 'VENCIDO')
+                setPaginaActual(0)
+              }}
+            >
+              <option value="TODOS">Todos los estados</option>
+              <option value="ACTIVO">Activos</option>
+              <option value="DEVUELTO">Devueltos</option>
+              <option value="VENCIDO">Vencidos</option>
+            </select>
+          </div>
+          <div className="filtro-busqueda">
+            <input
+              type="text"
+              placeholder="Buscar por asociado o libro"
+              value={filtro}
+              onChange={(e) => {
+                setFiltro(e.target.value)
+                setPaginaActual(0)
+              }}
+            />
+          </div>
+          <div className="filtro-recordatorio">
+            <button
+              className="btn-accion recordatorios"
+              onClick={enviarRecordatoriosVencimiento}
+              disabled={enviandoRecordatorios}
+              style={{
+                backgroundColor: '#28a745',
+                color: 'white',
+                border: 'none',
+                padding: '8px 16px',
+                borderRadius: '4px',
+                cursor: enviandoRecordatorios ? 'not-allowed' : 'pointer',
+                opacity: enviandoRecordatorios ? 0.6 : 1
+              }}
+            >
+              {enviandoRecordatorios ? 'Enviando...' : '📧 Enviar Recordatorios (Vencidos + Próximos)'}
+            </button>
+          </div>
         </div>
       </div>
 
