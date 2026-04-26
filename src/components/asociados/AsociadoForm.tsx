@@ -136,6 +136,7 @@ export default function AsociadoForm() {
             <option value="ACTIVO">Activo</option>
             <option value="JUVENIL">Juvenil</option>
             <option value="CONTRIBUYENTE">Contribuyente</option>
+            <option value="TALLERISTA">Tallerista</option>
           </select>
         </div>
 

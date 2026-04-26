@@ -1,8 +1,12 @@
 import '@/styles/main.css'
+import '@/styles/design-system.css'
+import '@/styles/components/Toast.css'
 import Header from '@/components/landing/Header'
 import Footer from '@/components/landing/Footer'
 import HorarioDesplegable from '@/components/horarios/HorarioDesplegable'
 import { AuthProvider } from '@/context/AuthContext'
+import { ToastProvider } from '@/context/ToastContext'
+import GlobalToastContainer from '@/components/common/GlobalToastContainer'
 
 import { ReactNode } from 'react'
 import type { Metadata } from 'next'
@@ -53,17 +57,32 @@ export const metadata: Metadata = {
   }
 }
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+function ToastLayout({ children }: { children: ReactNode }) {
+  return (
+    <ToastProvider>
+      {children}
+      <GlobalToastContainer />
+    </ToastProvider>
+  )
+}
+
+export default function RootLayout({
+  children,
+}: {
+  children: ReactNode
+}) {
   return (
     <html lang="es">
       <body className={inter.className}>
         <AuthProvider>
-          <div className="layout-body">
-            <Header />
-            <main className="layout-main">{children}</main>
-            <HorarioDesplegable />
-            <Footer />
-          </div>
+          <ToastLayout>
+            <div className="layout-body">
+              <Header />
+              <main className="layout-main">{children}</main>
+              <HorarioDesplegable />
+              <Footer />
+            </div>
+          </ToastLayout>
         </AuthProvider>
       </body>
     </html>

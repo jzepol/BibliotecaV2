@@ -1,58 +1,169 @@
 'use client'
 
-import { Taller } from '@prisma/client'
-import '@/styles/components/TalleresGrid.css'
 import Image from 'next/image'
+import '@/styles/components/CardsGrid.css'
 
-interface Props {
-  talleres: Taller[]
-  onDelete: (id: number) => void
+export interface TallerSimple {
+  id: number
+  titulo: string
+  descripcion?: string
+  imagenUrl?: string | null
+  fecha: Date | string
+  hora?: string
+  facilitador?: string
+  lugar?: string
 }
 
-export default function TalleresGrid({ talleres, onDelete }: Props) {
-  // Función para truncar texto
-  const truncate = (text: string, max: number) =>
-    text.length > max ? text.slice(0, max) + '…' : text;
+interface TalleresGridProps {
+  talleres?: TallerSimple[]
+  onDelete?: (id: number) => void
+  onEdit?: (taller: TallerSimple) => void
+  onAddNew?: () => void
+}
+
+export default function TalleresGrid({ 
+  talleres = [], 
+  onDelete, 
+  onEdit,
+  onAddNew 
+}: TalleresGridProps) {
+  
+  const formatDate = (date: Date | string) => {
+    const d = typeof date === 'string' ? new Date(date) : date
+    return d.toLocaleDateString('es-AR', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    })
+  }
+
+  const handleView = (taller: TallerSimple) => {
+    if (taller.imagenUrl) {
+      window.open(taller.imagenUrl, '_blank')
+    }
+  }
+
+  if (talleres.length === 0) {
+    return (
+      <div className="cards-grid">
+        <div className="cards-grid-empty">
+          <div className="cards-grid-empty-icon">🎨</div>
+          <div className="cards-grid-empty-title">
+            No hay talleres disponibles
+          </div>
+          <div className="cards-grid-empty-text">
+            {onAddNew 
+              ? `Haz clic en "Nuevo Taller" para crear el primero.`
+              : 'No se encontraron elementos para mostrar.'
+            }
+          </div>
+          {onAddNew && (
+            <button 
+              className="btn btn-primary"
+              onClick={onAddNew}
+            >
+              Nuevo Taller
+            </button>
+          )}
+        </div>
+      </div>
+    )
+  }
 
   return (
-    <div className="grid-talleres">
-      <h2>Listado de Talleres</h2>
-      <div className="tabla-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Miniatura</th>
-              <th>Título</th>
-              <th>Descripción</th>
-              <th>Fecha</th>
-              <th>Hora</th>
-              <th>Facilitador</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            {talleres.map((t) => (
-              <tr key={t.id}>
-                <td>
-                  {t.imagenUrl ? (
-                    <Image src={t.imagenUrl} alt={t.titulo} className="taller-miniatura" width={48} height={48} />
-                  ) : (
-                    <div className="taller-miniatura" style={{background:'#eee',display:'flex',alignItems:'center',justifyContent:'center'}}>—</div>
-                  )}
-                </td>
-                <td>{t.titulo}</td>
-                <td title={t.descripcion || ''}>{truncate(t.descripcion || '', 80)}</td>
-                <td>{new Date(t.fecha).toLocaleDateString()}</td>
-                <td>{t.hora}</td>
-                <td>{t.facilitador}</td>
-                <td>
-                  <button className="btn-accion eliminar" onClick={() => onDelete(t.id)}>🗑️</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+    <div className="cards-grid">
+      {(onAddNew) && (
+        <div className="cards-grid-header">
+          <h2 className="cards-grid-title">🎨 Talleres</h2>
+          <div className="cards-grid-actions">
+            <button 
+              className="btn btn-primary"
+              onClick={onAddNew}
+            >
+              ➕ Nuevo Taller
+            </button>
+          </div>
+        </div>
+      )}
+      
+      {talleres.map((taller) => (
+        <div key={taller.id} className="content-card taller-card">
+          <div className="content-card-image">
+            {taller.imagenUrl ? (
+              <Image
+                src={taller.imagenUrl}
+                alt={taller.titulo}
+                fill
+                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                style={{ objectFit: 'cover' }}
+              />
+            ) : (
+              <div className="content-card-image-placeholder">
+                🎨
+              </div>
+            )}
+          </div>
+
+          <div className="content-card-body">
+            <h3 className="content-card-title">{taller.titulo}</h3>
+            
+            {taller.descripcion && (
+              <p className="content-card-description">{taller.descripcion}</p>
+            )}
+
+            <div className="content-card-meta">
+              <div className="content-card-date">
+                {formatDate(taller.fecha)}
+              </div>
+              
+              {taller.hora && (
+                <div className="content-card-time">
+                  {taller.hora}
+                </div>
+              )}
+              
+              {taller.facilitador && (
+                <div className="content-card-facilitator">
+                  {taller.facilitador}
+                </div>
+              )}
+              
+              {taller.lugar && (
+                <div className="content-card-location">
+                  {taller.lugar}
+                </div>
+              )}
+            </div>
+
+            <div className="content-card-actions">
+              <button 
+                className="content-card-btn content-card-btn-primary"
+                onClick={() => handleView(taller)}
+              >
+                👁️ Ver
+              </button>
+              
+              {onEdit && (
+                <button 
+                  className="content-card-btn content-card-btn-secondary"
+                  onClick={() => onEdit(taller)}
+                >
+                  ✏️ Editar
+                </button>
+              )}
+              
+              {onDelete && (
+                <button 
+                  className="content-card-btn content-card-btn-danger"
+                  onClick={() => onDelete(taller.id)}
+                >
+                  🗑️ Eliminar
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      ))}
     </div>
   )
 }

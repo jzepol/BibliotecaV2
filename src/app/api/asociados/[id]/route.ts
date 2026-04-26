@@ -1,14 +1,6 @@
 import { NextResponse, NextRequest } from 'next/server'
-import { PrismaClient } from '@prisma/client'
+import { prisma } from '../../../../lib/prisma'
 
-const prisma = new PrismaClient()
-
-// Función auxiliar para convertir BigInt a string en la respuesta
-function convertirBigInt<T extends Record<string, unknown>>(obj: T): T {
-  return JSON.parse(JSON.stringify(obj, (_, v) =>
-    typeof v === 'bigint' ? v.toString() : v
-  ))
-}
 
 
 export async function PUT(request: NextRequest) {
@@ -26,11 +18,12 @@ export async function PUT(request: NextRequest) {
       where: { id },
       data: {
         ...data,
+        telefono: data.telefono,
         fechaNacimiento: new Date(data.fechaNacimiento),
       },
     })
 
-    return NextResponse.json(convertirBigInt(asociadoActualizado))
+    return NextResponse.json(asociadoActualizado)
   } catch (err) {
     console.error('Error actualizando asociado:', err)
     return NextResponse.json(

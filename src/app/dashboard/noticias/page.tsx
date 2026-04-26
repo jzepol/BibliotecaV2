@@ -2,28 +2,30 @@
 
 import { useEffect, useState } from 'react'
 import NoticiaForm from '@/components/forms/NoticiaForm'
-import { Noticia } from '@prisma/client'
-import NoticiasGrid from '@/components/dashboard/NoticiasGrid'
+import type { Noticia } from '@/components/forms/NoticiaForm'
+import NoticiasGrid, { type NoticiaSimple } from '@/components/dashboard/NoticiasGrid'
 import '@/styles/Dashboard.css'
 import DashboardTabs from '@/components/dashboard/DashboardTabs'
 
-type NoticiaApi = Omit<Noticia, 'imagenUrl'> & { imagenUrl: string | null }
+type NoticiaApi = Omit<Noticia, 'imagenUrl'> & { imagenUrl: string | null; fecha: string }
 
 export default function DashboardNoticiasPage() {
-  const [noticias, setNoticias] = useState<Noticia[]>([])
+  const [noticias, setNoticias] = useState<NoticiaApi[]>([])
   const [noticiaEditada, setNoticiaEditada] = useState<Noticia | undefined>()
 
   const cargarNoticias = async () => {
     const res = await fetch('/api/noticias/all')
     const data: NoticiaApi[] = await res.json()
-    const noticiasTransformadas: Noticia[] = data.map((n) => ({
-      id: n.id,
-      titulo: n.titulo,
-      contenido: n.contenido,
-      fecha: new Date(n.fecha),
-      imagenUrl: n.imagenUrl ?? '',
-    }))
-    setNoticias(noticiasTransformadas)
+    setNoticias(data)
+  }
+
+  const handleEditarNoticia = (noticia: NoticiaSimple) => {
+    setNoticiaEditada({
+      id: noticia.id,
+      titulo: noticia.titulo,
+      contenido: noticia.contenido ?? '',
+      imagenUrl: noticia.imagenUrl ?? '',
+    })
   }
 
   const eliminarNoticia = async (id: number) => {
@@ -41,7 +43,12 @@ export default function DashboardNoticiasPage() {
       <DashboardTabs />
       <div className="dashboard-form form-fullwidth">
         <NoticiaForm noticiaEditada={noticiaEditada} onNoticiaGuardada={cargarNoticias} />
-        <NoticiasGrid noticias={noticias} onEdit={setNoticiaEditada} onDelete={eliminarNoticia} />
+        <NoticiasGrid 
+          noticias={noticias} 
+          onEdit={handleEditarNoticia} 
+          onDelete={eliminarNoticia}
+          onAddNew={() => setNoticiaEditada(undefined)}
+        />
       </div>
     </div>
   )

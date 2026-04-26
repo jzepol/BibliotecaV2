@@ -8,6 +8,7 @@ interface Asociado {
   apellido: string
   nombre: string
   dni: number
+  telefono?: string
   fechaNacimiento: string
   direccion: string
   categoria: string
@@ -55,10 +56,12 @@ export default function EditarAsociadoModal({ asociado, onClose, onSave }: Props
         <input type="text" name="apellido" value={form.apellido} onChange={handleChange} placeholder="Apellido" />
         <input type="email" name="email" value={form.email} onChange={handleChange} placeholder="Email" />
         <input type="text" name="direccion" value={form.direccion} onChange={handleChange} placeholder="Dirección" />
+        <input type="text" name="telefono" value={form.telefono || ''} onChange={handleChange} placeholder="Teléfono" />
         <select name="categoria" value={form.categoria} onChange={handleChange}>
           <option value="ACTIVO">Activo</option>
           <option value="JUVENIL">Juvenil</option>
           <option value="CONTRIBUYENTE">Contribuyente</option>
+          <option value="TALLERISTA">Tallerista</option>
           <option value="DE_BAJA">De baja</option>
         </select>
         <input type="text" name="escuela" value={form.escuela || ''} onChange={handleChange} placeholder="Escuela" />

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useToastContext } from '@/context/ToastContext'
 
 interface Asociado {
   id: number
@@ -29,6 +30,7 @@ export default function PrestamosForm({ onSuccess }: PrestamoFormProps) {
   const [filtroAsociado, setFiltroAsociado] = useState('')
   const [filtroLibro, setFiltroLibro] = useState('')
   const [loading, setLoading] = useState(false)
+  const { showError, showSuccess } = useToastContext()
 
   useEffect(() => {
     fetch('/api/asociados/all')
@@ -46,13 +48,17 @@ export default function PrestamosForm({ onSuccess }: PrestamoFormProps) {
     setMensaje(null)
 
     if (!asociadoId || !libroId) {
-      setMensaje('Debe seleccionar un asociado y un libro')
+      const errorMessage = 'Debe seleccionar un asociado y un libro'
+      setMensaje(errorMessage)
+      showError('Campos requeridos', errorMessage)
       return
     }
 
     const asociadoSeleccionado = asociados.find(a => a.id === Number(asociadoId))
     if (asociadoSeleccionado && asociadoSeleccionado.categoria === 'DE_BAJA') {
-      alert('El asociado está dado de baja. Debe regularizar su situación para poder tomar prestado un libro.')
+      const errorMessage = 'El asociado está dado de baja. Debe regularizar su situación para poder tomar prestado un libro.'
+      setMensaje(errorMessage)
+      showError('Asociado dado de baja', errorMessage)
       return
     }
 
@@ -76,13 +82,18 @@ export default function PrestamosForm({ onSuccess }: PrestamoFormProps) {
         setFiltroAsociado('')
         setFiltroLibro('')
         setMensaje(null)
+        showSuccess('Préstamo registrado', 'El préstamo se ha registrado exitosamente')
         onSuccess()
       } else {
-        setMensaje(data.error || 'Error al registrar el préstamo')
+        const errorMessage = data.error || 'Error al registrar el préstamo'
+        setMensaje(errorMessage)
+        showError('Error en el préstamo', errorMessage)
       }
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (error) {
-      setMensaje('Error al conectar con el servidor')
+      const errorMessage = 'Error al conectar con el servidor. Por favor, intenta nuevamente.'
+      setMensaje(errorMessage)
+      showError('Error de conexión', errorMessage)
     } finally {
       setLoading(false)
     }

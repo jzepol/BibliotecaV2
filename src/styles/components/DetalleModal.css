@@ -1,115 +1,124 @@
-.pagos-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999;
-  padding: 1rem;
-  overflow-y: auto;
+@import './ModalModern.css';
+
+/* Detalle Modal Specific */
+.detalle-modal .modal-title::before {
+  content: '👤';
 }
 
-.pagos-modal {
-  background: white;
-  padding: 2rem;
-  border-radius: 16px;
+.detalle-modal .campo {
+  display: grid;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-lg);
+}
+
+.detalle-modal .campo label {
+  font-weight: 600;
+  color: var(--gray-700);
+  font-size: var(--font-size-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.detalle-modal .campo input,
+.detalle-modal .campo select,
+.detalle-modal .campo textarea {
   width: 100%;
-  max-width: 960px;
-  max-height: 90vh;
-  overflow-y: auto;
-  box-shadow: 0 0 20px rgba(0,0,0,0.3);
+  padding: var(--spacing-md);
+  border: 2px solid var(--gray-200);
+  border-radius: var(--border-radius-lg);
+  font-size: var(--font-size-base);
+  background: var(--white);
+  transition: all var(--transition-normal);
+  min-height: 44px;
 }
 
-.pagos-modalh3 {
-  font-size: 1.5rem;
-  font-weight: bold;
-  color: #53107F;
-  margin-bottom: 1.5rem;
-  text-align: center;
+.detalle-modal .campo input:focus,
+.detalle-modal .campo select:focus,
+.detalle-modal .campo textarea:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(83, 16, 127, 0.1);
+  transform: translateY(-1px);
 }
 
-.pagos-tabla {
-  width: 100%;
-  border-collapse: collapse;
-  margin-bottom: 1.5rem;
+.detalle-modal .campo textarea {
+  resize: vertical;
+  min-height: 100px;
+  font-family: inherit;
 }
 
-.pagos-tabla th,
-.pagos-tabla td {
-  border-bottom: 1px solid #ddd;
-  padding: 0.75rem;
-  text-align: center;
-  vertical-align: middle;
-}
-
-.pagos-tabla th {
-  background-color: #53107F;
-  color: white;
-  font-weight: bold;
-}
-
-.pagos-tabla td input[type="text"],
-.pagos-tabla td input[type="file"],
-.pagos-tabla td select {
-  padding: 0.4rem;
-  font-size: 0.95rem;
-  height: 36px;
-  box-sizing: border-box;
-  width: 100%;
-}
-
-.pagos-tabla td a {
-  color: #53107F;
-  font-weight: bold;
-  text-decoration: underline;
-}
-
-.pagos-guardar,
-.pagos-cerrar {
-  padding: 0.6rem 1.4rem;
-  border: none;
-  border-radius: 8px;
-  font-weight: bold;
+.detalle-modal .campo select {
   cursor: pointer;
-  font-size: 1rem;
-  margin-right: 0.8rem;
-  transition: background-color 0.2s;
 }
 
-.pagos-guardar {
-  background-color: #53107F;
-  color: white;
+.detalle-botones {
+  display: flex;
+  gap: var(--spacing-sm);
+  justify-content: flex-end;
+  margin-top: var(--spacing-xl);
+  padding-top: var(--spacing-lg);
+  border-top: 1px solid var(--gray-200);
 }
 
-.pagos-guardar:hover {
-  background-color: #6f2baf;
+.detalle-guardar {
+  background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+  color: var(--white);
+  border: none;
+  padding: var(--spacing-md) var(--spacing-xl);
+  border-radius: var(--border-radius-lg);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  min-height: 44px;
+  box-shadow: var(--shadow-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
 }
 
-.pagos-cerrar {
-  background-color: #e0e0e0;
+.detalle-guardar::before {
+  content: '💾';
 }
 
-.pagos-cerrar:hover {
-  background-color: #c4c4c4;
+.detalle-guardar:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.detalle-cancelar {
+  background: var(--gray-200);
+  color: var(--gray-700);
+  border: 2px solid var(--gray-300);
+  padding: var(--spacing-md) var(--spacing-xl);
+  border-radius: var(--border-radius-lg);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.detalle-cancelar::before {
+  content: '❌';
+}
+
+.detalle-cancelar:hover {
+  background: var(--gray-300);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
 }
 
 /* Responsive */
 @media (max-width: 768px) {
-  .pagos-modal {
-    padding: 1rem;
-    max-width: 95%;
+  .detalle-botones {
+    flex-direction: column;
   }
-
-  .pagos-tabla th,
-  .pagos-tabla td {
-    font-size: 0.85rem;
-    padding: 0.5rem;
-  }
-
-  .pagos-guardar,
-  .pagos-cerrar {
-    font-size: 0.85rem;
-    padding: 0.4rem 0.8rem;
+  
+  .detalle-guardar,
+  .detalle-cancelar {
+    width: 100%;
+    justify-content: center;
   }
 }

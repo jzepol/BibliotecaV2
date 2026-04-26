@@ -44,13 +44,10 @@ export async function POST(req: Request) {
       escuela,
       curso,
       comentario,
-      telefono: telefono ? BigInt(telefono) : null
+      telefono
     })
 
-    return NextResponse.json({
-      ...nuevoAsociado,
-      telefono: nuevoAsociado.telefono?.toString() ?? null
-    }, { status: 201 })
+    return NextResponse.json(nuevoAsociado, { status: 201 })
 
   } catch (error) {
     console.error('Error al crear asociado:', error)

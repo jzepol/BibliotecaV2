@@ -41,6 +41,7 @@ enum Categoria {
   ACTIVO
   JUVENIL
   CONTRIBUYENTE
+  TALLERISTA
   DE_BAJA
 }
 
@@ -50,7 +51,7 @@ model Asociado {
   apellido        String
   nombre          String
   dni             Int       @unique
-  telefono        BigInt?
+  telefono        String?
   fechaNacimiento DateTime
   direccion       String
   categoria       Categoria

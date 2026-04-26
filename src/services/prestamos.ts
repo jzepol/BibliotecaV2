@@ -1,6 +1,5 @@
-import { PrismaClient, EstadoPrestamo, Categoria, Prisma } from '@prisma/client'
-
-const prisma = new PrismaClient()
+import { prisma } from '@/lib/prisma'
+import { Prisma, EstadoPrestamo, Categoria } from '@prisma/client'
 
 type BigIntValue = bigint | string | number
 type DateValue = Date | string
@@ -95,7 +94,7 @@ export async function crearPrestamo(
     })
 
     return convertirBigInt(prestamo)
-  } catch (error) {
+  } catch (error: unknown) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       console.error('Error de Prisma al crear préstamo:', error.code, error.message, error.meta);
       // Dependiendo del código de error, puedes lanzar un mensaje más específico

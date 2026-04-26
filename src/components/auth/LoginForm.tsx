@@ -3,11 +3,13 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/context/AuthContext'
+import { useToastContext } from '@/context/ToastContext'
 import '@/styles/LoginForm.css'
 
 export default function LoginForm() {
   const router = useRouter()
   const { isAuthenticated } = useAuth()
+  const { showError } = useToastContext()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -18,6 +20,7 @@ export default function LoginForm() {
 
     if (!email.includes('@') || password.length < 4) {
       setError('Email o contraseña inválidos')
+      showError('Error de validación', 'El email debe ser válido y la contraseña tener al menos 4 caracteres')
       return
     }
 
@@ -33,14 +36,19 @@ export default function LoginForm() {
         window.location.href = '/dashboard'
       } else {
         const data = await res.json()
-        setError(data.error || 'Error al iniciar sesión')
+        const errorMessage = data.error || 'Error al iniciar sesión'
+        setError(errorMessage)
+        showError('Error de inicio de sesión', errorMessage)
       }
-    } catch {
-      setError('Error de red')
+    } catch (err) {
+      console.error('Error durante el login:', err)
+      const errorMessage = 'Error de conexión. Por favor, verifica tu conexión a internet.'
+      setError(errorMessage)
+      showError('Error de conexión', errorMessage)
     }
   }
 
-  // Si ya está autenticado, redirigir al dashboard
+
   if (isAuthenticated) {
     router.push('/dashboard')
     return null

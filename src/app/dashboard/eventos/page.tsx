@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import EventoForm from '@/components/forms/EventoForm'
 import { Evento } from '@prisma/client'
 import EventosGrid from '@/components/dashboard/EventosGrid'
+import type { EventoSimple } from '@/components/dashboard/EventosGrid' 
 import '@/styles/Dashboard.css'
 import DashboardTabs from '@/components/dashboard/DashboardTabs'
 
@@ -14,9 +15,11 @@ export default function DashboardEventosPage() {
   const cargarEventos = async () => {
     const res = await fetch('/api/eventos/all')
     const data: Evento[] = await res.json()
+
     const eventosTransformados: Evento[] = data.map((e) => ({
       ...e,
       fecha: new Date(e.fecha),
+      descripcion: e.descripcion ?? '',   
     }))
     setEventos(eventosTransformados)
   }
@@ -30,10 +33,14 @@ export default function DashboardEventosPage() {
     cargarEventos()
   }, [])
 
-  const handleEditarEvento = (evento: Evento) => {
+  const handleEditarEvento = (evento: EventoSimple) => {
     setEventoEditado({
-      ...evento,
-      fecha: new Date(evento.fecha), // aseguro que sea tipo Date
+      id: evento.id,
+      titulo: evento.titulo,
+      descripcion: evento.descripcion ?? '',
+      imagenUrl: evento.imagenUrl ?? '',
+      fecha: new Date(evento.fecha),
+      estado: evento.estado as 'PROXIMAMENTE' | 'EN_CURSO' | 'FINALIZADO',
     })
   }
 
@@ -47,14 +54,18 @@ export default function DashboardEventosPage() {
             eventoEditado
               ? {
                   ...eventoEditado,
-                  fecha: eventoEditado.fecha.toISOString().split('T')[0], // convierte a YYYY-MM-DD
+                  fecha: eventoEditado.fecha.toISOString().split('T')[0],
                 }
               : undefined
           }
           onEventoGuardado={cargarEventos}
         />
-        <EventosGrid eventos={eventos} onEdit={handleEditarEvento} onDelete={eliminarEvento} />
+        <EventosGrid 
+          eventos={eventos} 
+          onEdit={handleEditarEvento} 
+          onDelete={eliminarEvento} 
+        />
       </div>
     </div>
   )
-} 
+}

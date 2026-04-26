@@ -11,7 +11,7 @@ interface Asociado {
   apellido: string
   nombre: string
   dni: number
-  telefono: bigint | null
+  telefono: string | null
   fechaNacimiento: string
   direccion: string
   categoria: string
@@ -29,7 +29,7 @@ export default function AsociadosGrid() {
 
   const [asociadoParaPagos, setAsociadoParaPagos] = useState<Asociado | null>(null)
   const [asociadoSeleccionado, setAsociadoSeleccionado] = useState<Asociado | null>(null)
-  const [filtroCategoria, setFiltroCategoria] = useState<'TODOS' | 'ACTIVO' | 'JUVENIL' | 'CONTRIBUYENTE' | 'DE_BAJA'>('TODOS')
+  const [filtroCategoria, setFiltroCategoria] = useState<'TODOS' | 'ACTIVO' | 'JUVENIL' | 'TALLERISTA' | 'CONTRIBUYENTE' | 'DE_BAJA'>('TODOS')
 
   useEffect(() => {
     fetch('/api/asociados/all')
@@ -82,72 +82,143 @@ export default function AsociadosGrid() {
   }
 
   return (
-    
-    <div className="grid-asociados">
-      <h2>Asociados</h2>
-      <div className="asociados-header">
-        <a href="/asociarse" className="btn-agregar-socixs">➕ Agregar socixs</a>
-        <select
-          value={filtroCategoria}
-          onChange={e => {
-            setFiltroCategoria(e.target.value as 'TODOS' | 'ACTIVO' | 'JUVENIL' | 'CONTRIBUYENTE' | 'DE_BAJA')
-            setPaginaActual(0)
-          }}
-        >
-          <option value="TODOS">Todas las categorías</option>
-          <option value="ACTIVO">Activos</option>
-          <option value="JUVENIL">Juveniles</option>
-          <option value="CONTRIBUYENTE">Contribuyentes</option>
-          <option value="DE_BAJA">De baja</option>
-        </select>
+    <div className="grid-container grid-asociados">
+      <div className="grid-header">
+        <h2 className="grid-title">Asociados</h2>
+        <div className="grid-controls">
+          <div className="grid-search">
+            <input
+              type="text"
+              placeholder="Buscar por nombre, DNI o teléfono"
+              value={filtro}
+              onChange={e => {
+                setFiltro(e.target.value)
+                setPaginaActual(0)
+              }}
+            />
+          </div>
+          <div className="grid-filter">
+            <select
+              value={filtroCategoria}
+              onChange={e => {
+                setFiltroCategoria(e.target.value as 'TODOS' | 'ACTIVO' | 'JUVENIL' | 'TALLERISTA' | 'CONTRIBUYENTE' | 'DE_BAJA')
+                setPaginaActual(0)
+              }}
+            >
+              <option value="TODOS">Todas las categorías</option>
+              <option value="ACTIVO">Activos</option>
+              <option value="JUVENIL">Juveniles</option>
+              <option value="TALLERISTA">Tallerista</option>
+              <option value="CONTRIBUYENTE">Contribuyentes</option>
+              <option value="DE_BAJA">De baja</option>
+            </select>
+          </div>
+          <div className="grid-actions">
+            <a href="/asociarse" className="btn btn-primary btn-agregar-socixs">Agregar socixs</a>
+          </div>
+        </div>
       </div>
 
-      <input
-        type="text"
-        placeholder="Buscar por nombre, DNI o teléfono"
-        value={filtro}
-        onChange={e => {
-          setFiltro(e.target.value)
-          setPaginaActual(0)
-        }}
-      />
+      <div className="grid-body">
+        <table className="table-modern">
+          <thead>
+            <tr>
+              <th>Apellido</th>
+              <th>Nombre</th>
+              <th>DNI</th>
+              <th>Teléfono</th>
+              <th>Categoría</th>
+              <th>Comentario</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtrados
+              .slice(paginaActual * elementosPorPagina, (paginaActual + 1) * elementosPorPagina)
+              .map((asociado) => (
+                <tr key={asociado.id}>
+                  <td>{asociado.apellido}</td>
+                  <td>{asociado.nombre}</td>
+                  <td>{asociado.dni}</td>
+                  <td>{asociado.telefono || '-'}</td>
+                  <td>
+                    <span className={`category-pill ${asociado.categoria.toLowerCase().replace('_', '-')}`}>
+                      {asociado.categoria}
+                    </span>
+                  </td>
+                  <td>{asociado.comentario || '-'}</td>
+                  <td>
+                    <div className="table-actions">
+                      <button
+                        className="btn-action btn-action-primary"
+                        onClick={() => setAsociadoSeleccionado(asociado)}
+                      >
+                        �️ Ver
+                      </button>
+                      <button
+                        className="btn-action btn-action-success"
+                        onClick={() => setAsociadoParaPagos(asociado)}
+                      >
+                        💰 Pagos
+                      </button>
+                      <button
+                        className="btn-action btn-action-danger"
+                        onClick={() => eliminarAsociado(asociado.id)}
+                      >
+                        🗑️ Eliminar
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </div>
 
-      <table>
-        <thead>
-          <tr>
-            <th>Apellido</th>
-            <th>Nombre</th>
-            <th>DNI</th>
-            <th>Categoria</th>
-            <th>Comentario</th>
-            <th>Acciones</th>
+      <div className="pagination">
+        <div className="pagination-info">
+          Mostrando {paginaActual * elementosPorPagina + 1} - {Math.min((paginaActual + 1) * elementosPorPagina, filtrados.length)} de {filtrados.length} asociados
+        </div>
+        <div className="pagination-controls">
+          <button 
+            className="pagination-btn" 
+            onClick={() => setPaginaActual(prev => Math.max(prev - 1, 0))} 
+            disabled={paginaActual === 0}
+          >
+            ←
+          </button>
+          
+          {Array.from({ length: Math.min(5, totalPaginas) }, (_, i) => {
+            let pageNum;
+            if (totalPaginas <= 5) {
+              pageNum = i;
+            } else if (paginaActual < 2) {
+              pageNum = i;
+            } else if (paginaActual > totalPaginas - 3) {
+              pageNum = totalPaginas - 5 + i;
+            } else {
+              pageNum = paginaActual - 2 + i;
+            }
             
-          </tr>
-        </thead>
-        <tbody>
-          {filtrados
-            .slice(paginaActual * elementosPorPagina, (paginaActual + 1) * elementosPorPagina)
-            .map((a) => (
-              <tr key={a.id}>
-                <td>{a.apellido}</td>
-                <td>{a.nombre}</td>
-                <td>{a.dni}</td>
-                <td>{a.categoria}</td>
-                <td>{a.comentario}</td>
-                <td>
-                  <button className="btn-accion pagos" onClick={() => setAsociadoParaPagos(a)}>Pagos💰</button>
-                  <button className="btn-accion detalles" onClick={() => setAsociadoSeleccionado(a)}>Ver Detalles👁️</button>
-                  <button className="btn-accion eliminar" onClick={() => eliminarAsociado(a.id)}>Eliminar🗑️</button>
-                </td>
-              </tr>
-            ))}
-        </tbody>
-      </table>
-
-      <div className="paginacion">
-        <button onClick={() => setPaginaActual(prev => Math.max(prev - 1, 0))} disabled={paginaActual === 0}>← Anterior</button>
-        <span>Página {paginaActual + 1} de {totalPaginas}</span>
-        <button onClick={() => setPaginaActual(prev => Math.min(prev + 1, totalPaginas - 1))} disabled={paginaActual >= totalPaginas - 1}>Siguiente →</button>
+            return (
+              <button
+                key={pageNum}
+                className={`pagination-btn ${paginaActual === pageNum ? 'active' : ''}`}
+                onClick={() => setPaginaActual(pageNum)}
+              >
+                {pageNum + 1}
+              </button>
+            );
+          })}
+          
+          <button 
+            className="pagination-btn" 
+            onClick={() => setPaginaActual(prev => Math.min(prev + 1, totalPaginas - 1))} 
+            disabled={paginaActual >= totalPaginas - 1}
+          >
+            →
+          </button>
+        </div>
       </div>
 
       {asociadoSeleccionado && (

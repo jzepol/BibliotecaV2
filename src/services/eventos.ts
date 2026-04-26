@@ -22,6 +22,6 @@ export async function crearEvento(
 
 export async function obtenerEventos() {
   return await prisma.evento.findMany({
-    orderBy: { fecha: 'asc' },
+    orderBy: { fecha: 'desc' },
   })
 }

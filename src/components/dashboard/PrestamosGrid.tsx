@@ -197,7 +197,7 @@ export default function PrestamosGrid() {
         <table>
           <thead>
             <tr>
-              <th>ISBN</th>
+              {/* <th>ISBN</th> */}
               <th>Asociado</th>
               <th>Libro</th>
               <th>Estado</th>
@@ -212,9 +212,15 @@ export default function PrestamosGrid() {
               const vencido = p.estado === 'ACTIVO' && fechaFin < new Date()
               return (
                 <tr key={p.id} className={vencido ? 'vencido' : ''}>
-                  <td>{p.libro.ISBN}</td>
+                  {/* <td>{p.libro.ISBN}</td> */}
                   <td>{p.asociado.apellido}, {p.asociado.nombre}</td>
-                  <td>{p.libro.titulo}{p.libro.autor ? ` (${p.libro.autor})` : ''}</td>
+                  <td>
+                    {p.libro.titulo.length > 25
+                      ? p.libro.titulo.substring(0, 25) + '...' 
+                      : p.libro.titulo
+                    }
+                    {p.libro.autor && p.libro.titulo.length <= 50 && ` (${p.libro.autor})`}
+                  </td>
                   <td>{vencido ? 'VENCIDO' : p.estado}</td>
                   <td>{new Date(p.fechaInicio).toLocaleDateString()}</td>
                   <td>{new Date(p.fechaFin).toLocaleDateString()}</td>

@@ -6,11 +6,11 @@ import '@/styles/TallerForm.css'
 interface Taller {
   id?: number
   titulo: string
-  descripcion: string
-  fecha: string
-  hora: string
-  facilitador: string
-  imagenUrl?: string
+  descripcion?: string
+  fecha: string | Date
+  hora?: string
+  facilitador?: string
+  imagenUrl?: string | null
 }
 
 export default function TallerForm({
@@ -32,10 +32,10 @@ export default function TallerForm({
   useEffect(() => {
     if (tallerEditado) {
       setTitulo(tallerEditado.titulo)
-      setDescripcion(tallerEditado.descripcion)
-      setFecha(tallerEditado.fecha.split('T')[0])
-      setHora(tallerEditado.hora)
-      setFacilitador(tallerEditado.facilitador)
+      setDescripcion(tallerEditado.descripcion ?? '')
+      setFecha(typeof tallerEditado.fecha === 'string' ? tallerEditado.fecha.split('T')[0] : tallerEditado.fecha.toISOString().split('T')[0])
+      setHora(tallerEditado.hora ?? '')
+      setFacilitador(tallerEditado.facilitador ?? '')
       setImagenUrl(tallerEditado.imagenUrl || '')
     } else {
       setTitulo('')

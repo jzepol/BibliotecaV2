@@ -65,15 +65,32 @@ export async function POST(req: NextRequest) {
     console.error('Error al crear préstamo:', error)
     
     const errorConMensaje = error as ErrorConMensaje
+    
+    // Manejo específico de errores conocidos
     if (errorConMensaje.message === 'Este libro ya está prestado') {
       return NextResponse.json(
-        { error: errorConMensaje.message },
+        { error: 'Este libro ya está prestado actualmente. Por favor, selecciona otro libro.' },
+        { status: 400 }
+      )
+    }
+    
+    if (errorConMensaje.message === 'El asociado tiene préstamos vencidos pendientes') {
+      return NextResponse.json(
+        { error: 'El asociado tiene préstamos vencidos. Debe regularizar su situación antes de tomar nuevos préstamos.' },
+        { status: 400 }
+      )
+    }
+    
+    // Error de base de datos (ej: foreign key constraint)
+    if (errorConMensaje.message.includes('Foreign key constraint')) {
+      return NextResponse.json(
+        { error: 'El asociado o libro seleccionado no existe. Por favor, verifica los datos.' },
         { status: 400 }
       )
     }
 
     return NextResponse.json(
-      { error: 'Error al crear el préstamo' },
+      { error: 'Error al crear el préstamo. Por favor, intenta nuevamente más tarde.' },
       { status: 500 }
     )
   }
