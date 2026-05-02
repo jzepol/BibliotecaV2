@@ -14,6 +14,7 @@ export default function DashboardTabs() {
     { href: '/dashboard/asociados', label: 'Socixs' },
     { href: '/dashboard/catalogo', label: 'Catálogo' },
     { href: '/dashboard/prestamos', label: 'Préstamo' },
+    { href: '/dashboard/esperas', label: 'Lista de espera' },
   ]
 
   return (

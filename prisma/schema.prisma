@@ -62,6 +62,7 @@ model Asociado {
   prestamos       Prestamo[]
   pagos           Pago[]  
   historialPrestamos HistorialPrestamo[]
+  esperas         Espera[]
 }
 
 model Taller {
@@ -94,6 +95,7 @@ model Libro {
   cutter             String?  @db.VarChar(255)
   prestamos          Prestamo[]
   historialPrestamos HistorialPrestamo[]
+  esperas           Espera[]
 }
 
 model Prestamo {
@@ -150,6 +152,26 @@ model Pago {
   updatedAt      DateTime   @updatedAt
 
   @@unique([asociadoId, mes, año])
+}
+
+model Espera {
+  id              Int       @id @default(autoincrement())
+  asociado        Asociado  @relation(fields: [asociadoId], references: [id])
+  asociadoId      Int
+  libro           Libro     @relation(fields: [libroId], references: [id])
+  libroId         Int
+  fechaEspera     DateTime  @default(now())
+  comentario      String?
+  estado          EstadoEspera @default(ACTIVA)
+
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+enum EstadoEspera {
+  ACTIVA
+  CANCELADA
+  COMPLETADA
 }
 
 model HistorialPrestamo {

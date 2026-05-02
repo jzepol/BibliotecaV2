@@ -36,6 +36,9 @@ export default async function DashboardLayout({ children }: { children: ReactNod
           <Link href="/dashboard/prestamos" className="dashboard-nav-link">
             Préstamo
           </Link>
+          <Link href="/dashboard/esperas" className="dashboard-nav-link">
+            En espera
+          </Link>
         </nav>
       </div>
       {children}
