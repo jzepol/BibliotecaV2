@@ -1,7 +1,6 @@
 'use client'
 
 import '@/styles/Hero.css'
-import '@/styles/Hero.module.css'
 import useHeroData from '@/hooks/useHeroData'
 import HeroContent from './HeroContent'
 import HeroEventos from './HeroEventos'
@@ -9,10 +8,9 @@ import HeroTalleres from './HeroTalleres'
 import dynamic from 'next/dynamic'
 import HeroWhatsapp from './HeroWhatsapp'
 
-
 const OrganizacionesAmigas = dynamic(
   () => import('../OrganizacionesAmigas/OrganizacionesAmigas'),
-  { ssr: false, loading: () => <div>Cargando organizaciones...</div> }
+  { ssr: false, loading: () => <div className="hero-loading">Cargando organizaciones...</div> }
 )
 
 export default function Hero() {
@@ -20,14 +18,7 @@ export default function Hero() {
 
   return (
     <section className="hero">
-      <div
-        className="asociado-form-container"
-        style={{ backgroundImage: 'url("/img/Fondolineasok.webp")' }}
-      ></div>
-
       <HeroContent />
-      
-      {/* <hr className="hero-separator" /> */}
 
       {!loading && (
         <>
@@ -39,7 +30,6 @@ export default function Hero() {
       )}
 
       <OrganizacionesAmigas />
-      
       <HeroWhatsapp />
     </section>
   )

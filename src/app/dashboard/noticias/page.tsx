@@ -5,7 +5,6 @@ import NoticiaForm from '@/components/forms/NoticiaForm'
 import type { Noticia } from '@/components/forms/NoticiaForm'
 import NoticiasGrid, { type NoticiaSimple } from '@/components/dashboard/NoticiasGrid'
 import '@/styles/Dashboard.css'
-import DashboardTabs from '@/components/dashboard/DashboardTabs'
 
 type NoticiaApi = Omit<Noticia, 'imagenUrl'> & { imagenUrl: string | null; fecha: string }
 
@@ -39,8 +38,6 @@ export default function DashboardNoticiasPage() {
 
   return (
     <div className="dashboard-container">
-      <h1 className="dashboard-title">Panel de Administración</h1>
-      <DashboardTabs />
       <div className="dashboard-form form-fullwidth">
         <NoticiaForm noticiaEditada={noticiaEditada} onNoticiaGuardada={cargarNoticias} />
         <NoticiasGrid 

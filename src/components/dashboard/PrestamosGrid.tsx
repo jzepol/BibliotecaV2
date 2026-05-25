@@ -225,38 +225,26 @@ export default function PrestamosGrid() {
                   <td>{new Date(p.fechaInicio).toLocaleDateString()}</td>
                   <td>{new Date(p.fechaFin).toLocaleDateString()}</td>
                   <td>
-                    {p.estado === 'ACTIVO' && (
-                      <>
-                        <button
-                          className="btn-accion devolver"
-                          onClick={() => devolverPrestamo(p.id)}
-                        >
-                          Devolver
-                        </button>
-                        <button
-                          className="btn-accion renovar"
-                          onClick={() => renovarPrestamo(p.id)}
-                        >
-                          Renovar
-                        </button>
-                      </>
-                    )}
-                    {p.estado === 'VENCIDO' && (
-                      <>
-                        <button
-                          className="btn-accion devolver"
-                          onClick={() => devolverPrestamo(p.id)}
-                        >
-                          Devolver
-                        </button>
-                        <button
-                          className="btn-accion renovar"
-                          onClick={() => renovarPrestamo(p.id)}
-                        >
-                          Renovar
-                        </button>
-                      </>
-                    )}
+                    <div className="acciones-celda">
+                      {(p.estado === 'ACTIVO' || p.estado === 'VENCIDO') && (
+                        <>
+                          <button
+                            type="button"
+                            className="btn-accion devolver"
+                            onClick={() => devolverPrestamo(p.id)}
+                          >
+                            Devolver
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-accion renovar"
+                            onClick={() => renovarPrestamo(p.id)}
+                          >
+                            Renovar
+                          </button>
+                        </>
+                      )}
+                    </div>
                   </td>
                 </tr>
               )

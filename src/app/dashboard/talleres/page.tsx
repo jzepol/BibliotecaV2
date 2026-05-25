@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react'
 import TallerForm from '@/components/forms/TallerForm'
 import TalleresGrid, { type TallerSimple } from '@/components/dashboard/TalleresGrid'
 import '@/styles/Dashboard.css'
-import DashboardTabs from '@/components/dashboard/DashboardTabs'
 
 export default function DashboardTalleresPage() {
   const [talleres, setTalleres] = useState<TallerSimple[]>([])
@@ -39,8 +38,6 @@ export default function DashboardTalleresPage() {
 
   return (
     <div className="dashboard-container">
-      <h1 className="dashboard-title">Panel de Administración</h1>
-      <DashboardTabs />
       <div className="dashboard-form form-fullwidth">
         <TallerForm 
           tallerEditado={tallerEditado}

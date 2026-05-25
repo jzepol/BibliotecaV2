@@ -6,7 +6,6 @@ import { Evento } from '@prisma/client'
 import EventosGrid from '@/components/dashboard/EventosGrid'
 import type { EventoSimple } from '@/components/dashboard/EventosGrid' 
 import '@/styles/Dashboard.css'
-import DashboardTabs from '@/components/dashboard/DashboardTabs'
 
 export default function DashboardEventosPage() {
   const [eventos, setEventos] = useState<Evento[]>([])
@@ -46,8 +45,6 @@ export default function DashboardEventosPage() {
 
   return (
     <div className="dashboard-container">
-      <h1 className="dashboard-title">Panel de Administración</h1>
-      <DashboardTabs />
       <div className="dashboard-form form-fullwidth">
         <EventoForm
           eventoEditado={

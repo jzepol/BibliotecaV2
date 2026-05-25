@@ -6,8 +6,11 @@
   --primary-color: #53107F;
   --primary-hover: #6f2baf;
   --primary-light: #f7f3ff;
-  --accent-color: #ff3bef;
-  --accent-hover: #ff69e4;
+  --accent-color: #FEC10B;
+  --accent-hover: #e5ad0a;
+  --accent-text: #53107F;
+  --dashboard-bg: #f7f4fb;
+  --table-header-bg: #f0eafa;
   
   /* Colores neutros */
   --white: #ffffff;
@@ -148,7 +151,7 @@ h6 { font-size: var(--font-size-base); }
 
 .btn-accent {
   background-color: var(--accent-color);
-  color: var(--white);
+  color: var(--accent-text);
 }
 
 .btn-accent:hover:not(:disabled) {

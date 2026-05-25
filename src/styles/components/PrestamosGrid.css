@@ -35,19 +35,33 @@
 table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 1000px;
+  min-width: 720px;
+  table-layout: auto;
 }
 
 thead {
-  background-color: #53107F;
-  color: white;
+  background: var(--table-header-bg);
+  color: var(--primary-color);
 }
 
-th, td {
+th,
+td {
   padding: 0.75rem 1rem;
   text-align: left;
-  border-bottom: 1px solid #ddd;
-  white-space: nowrap;
+  border-bottom: 1px solid var(--gray-200);
+}
+
+th:last-child,
+td:last-child {
+  min-width: 200px;
+  white-space: normal;
+}
+
+.acciones-celda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
 }
 
 tr:hover {
@@ -61,38 +75,42 @@ tr.vencido {
 }
 
 .btn-accion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: none;
-  background: none;
   cursor: pointer;
-  font-size: 0.95rem;
-  margin: 0 0.25rem;
-  transition: transform 0.2s;
-  padding: 0.3rem 0.8rem;
-  border-radius: 8px;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  padding: 0.5rem 1rem;
+  min-width: 88px;
+  min-height: 36px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border-radius: var(--border-radius-md);
+  transition: background var(--transition-fast), color var(--transition-fast);
 }
 
 .btn-accion:hover {
-  transform: scale(1.1);
+  transform: none;
 }
 
-.btn-accion.devolver {
-  background-color: #53107F;
-  color: white;
-  font-weight: bold;
-}
-
-.btn-accion.devolver:hover {
-  background-color: #ff3bef;
-}
-
+.btn-accion.devolver,
 .btn-accion.renovar {
-  background-color: #53107F;
-  color: white;
-  font-weight: bold;
+  background-color: var(--primary-color);
+  color: var(--white);
 }
 
+.btn-accion.devolver:hover,
 .btn-accion.renovar:hover {
-  background-color: #ff3bef;
+  background-color: var(--primary-hover);
+}
+
+.btn-accion.recordatorios {
+  min-width: auto;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.3;
 }
 
 .paginacion {
@@ -292,6 +310,6 @@ input[type="text"] {
   cursor: pointer;
 }
 .filtro-estado select:focus {
-  border-color: #ff3bef;
-  box-shadow: 0 0 0 2px #ff3bef33;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(83, 16, 127, 0.1);
 }

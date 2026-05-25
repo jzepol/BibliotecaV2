@@ -1,29 +1,18 @@
-/* src/styles/main.css */
+/* Complemento al design system — layout global de la app pública */
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-  }
-  
-  body,
-  html {
-    font-family: Arial, sans-serif;
-    font-weight: bold;
-    background-color: #ffffff;
-    color: #222;
-    height: 100%;
-  }
-  
-  .layout-body {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-  }
-  
-  .layout-main {
-    background-color: #ffffff;
-    flex: 1;
-    padding: 1rem;
-  }
-  
+.layout-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.layout-main {
+  background-color: var(--white);
+  flex: 1;
+  padding: 0;
+}
+
+/* Dashboard: sin padding extra del layout público */
+.layout-main:has(.dashboard-shell) {
+  padding: 0;
+}
