@@ -1,13 +1,24 @@
 import { NextResponse } from 'next/server'
 import { crearEvento } from '@/services/eventos'
+import { parseJsonBody } from '../../../../lib/validation/helpers'
+import { eventoSchema } from '../../../../lib/validation/schemas'
 
 export async function POST(req: Request) {
-  const { titulo, descripcion, fecha, estado, imagenUrl } = await req.json()
+  try {
+    const parsed = await parseJsonBody(req, eventoSchema)
+    if (!parsed.ok) return parsed.response
 
-  if (!titulo || !descripcion || !fecha || !estado) {
-    return NextResponse.json({ error: 'Faltan campos' }, { status: 400 })
+    const { titulo, descripcion, fecha, estado, imagenUrl } = parsed.data
+    const evento = await crearEvento(
+      titulo,
+      descripcion,
+      fecha.toISOString(),
+      estado,
+      imagenUrl
+    )
+    return NextResponse.json(evento)
+  } catch (error) {
+    console.error('Error al crear evento:', error)
+    return NextResponse.json({ error: 'Error al crear el evento' }, { status: 500 })
   }
-
-  const evento = await crearEvento(titulo, descripcion, fecha, estado, imagenUrl)
-  return NextResponse.json(evento)
 }

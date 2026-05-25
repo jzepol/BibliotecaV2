@@ -1,67 +1,58 @@
 import { NextResponse, NextRequest } from 'next/server'
 import { actualizarEstadoEspera, eliminarEspera, obtenerEsperaPorId } from '@/services/esperas'
+import { parseJsonBody, parseRouteId } from '../../../../../lib/validation/helpers'
+import { updateEsperaEstadoSchema } from '../../../../../lib/validation/schemas'
 
 export async function PUT(request: NextRequest) {
-  const url = new URL(request.url)
-  const id = Number(url.pathname.split('/').pop())
+  const idResult = parseRouteId(new URL(request.url))
+  if (!idResult.ok) return idResult.response
 
-  if (isNaN(id)) {
-    return NextResponse.json({ error: 'ID no proporcionado o inválido' }, { status: 400 })
-  }
-
-  const data = await request.json()
+  const body = await parseJsonBody(request, updateEsperaEstadoSchema)
+  if (!body.ok) return body.response
 
   try {
-    const esperaActualizada = await actualizarEstadoEspera(id, data.estado as 'ACTIVA' | 'CANCELADA' | 'COMPLETADA')
+    const esperaActualizada = await actualizarEstadoEspera(idResult.id, body.data.estado)
     return NextResponse.json(esperaActualizada)
   } catch (err) {
     console.error('Error actualizando espera:', err)
+    const mensaje = err instanceof Error ? err.message : 'No se pudo actualizar la reserva'
+    const esErrorCliente =
+      mensaje.includes('no encontrada') ||
+      mensaje.includes('ya está prestado') ||
+      mensaje.includes('vencidos') ||
+      mensaje.includes('Solo se pueden')
     return NextResponse.json(
-      { error: 'No se pudo actualizar la reserva' },
-      { status: 500 }
+      { error: mensaje },
+      { status: esErrorCliente ? 400 : 500 }
     )
   }
 }
 
 export async function DELETE(request: NextRequest) {
-  const url = new URL(request.url)
-  const id = Number(url.pathname.split('/').pop())
-
-  if (isNaN(id)) {
-    return NextResponse.json({ error: 'ID no proporcionado o inválido' }, { status: 400 })
-  }
+  const idResult = parseRouteId(new URL(request.url))
+  if (!idResult.ok) return idResult.response
 
   try {
-    await eliminarEspera(id)
+    await eliminarEspera(idResult.id)
     return NextResponse.json({ mensaje: 'Reserva eliminada correctamente' })
   } catch (err) {
     console.error('Error eliminando espera:', err)
-    return NextResponse.json(
-      { error: 'No se pudo eliminar la reserva' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'No se pudo eliminar la reserva' }, { status: 500 })
   }
 }
 
 export async function GET(request: NextRequest) {
-  const url = new URL(request.url)
-  const id = Number(url.pathname.split('/').pop())
-
-  if (isNaN(id)) {
-    return NextResponse.json({ error: 'ID no proporcionado o inválido' }, { status: 400 })
-  }
+  const idResult = parseRouteId(new URL(request.url))
+  if (!idResult.ok) return idResult.response
 
   try {
-    const espera = await obtenerEsperaPorId(id)
+    const espera = await obtenerEsperaPorId(idResult.id)
     if (!espera) {
       return NextResponse.json({ error: 'Reserva no encontrada' }, { status: 404 })
     }
     return NextResponse.json(espera)
   } catch (err) {
     console.error('Error obteniendo espera:', err)
-    return NextResponse.json(
-      { error: 'No se pudo obtener la reserva' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'No se pudo obtener la reserva' }, { status: 500 })
   }
 }

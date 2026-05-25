@@ -1,6 +1,8 @@
 'use client'
 
 import { useState } from 'react'
+import { crearAsociadoSchema } from '../../../lib/validation/schemas'
+import { formatZodError } from '../../../lib/validation/helpers'
 import '@/styles/AsociadoForm.css'
 
 interface AsociadoFormData {
@@ -42,40 +44,22 @@ export default function AsociadoForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    // Validaciones
-    if (!formData.email.includes('@') || !formData.email.includes('.')) {
-      alert('Por favor, ingresá un correo electrónico válido.')
-      return
-    }
-
-    if (formData.dni.toString().length < 7) {
-      alert('DNI inválido. Debe contener al menos 7 números.')
-      return
-    }
-
-    if (!formData.fechaNacimiento) {
-      alert('Por favor, ingresá tu fecha de nacimiento.')
-      return
-    }
-
-    if (formData.categoria === 'JUVENIL') {
-      if (!formData.escuela?.trim() || !formData.curso?.trim()) {
-        alert('Si sos juvenil, tenés que completar Escuela y Curso.')
-        return
-      }
-    }
-
-    // Preparamos payload compatible con JSON.stringify
     const payload = {
       ...formData,
-      telefono: formData.telefono || null
+      telefono: formData.telefono || null,
+    }
+
+    const validated = crearAsociadoSchema.safeParse(payload)
+    if (!validated.success) {
+      alert(formatZodError(validated.error))
+      return
     }
 
     try {
       const res = await fetch('/api/asociados', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(validated.data),
       })
 
       if (!res.ok) {

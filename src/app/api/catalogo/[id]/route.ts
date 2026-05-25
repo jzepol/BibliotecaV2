@@ -1,20 +1,17 @@
 import { NextResponse, NextRequest } from 'next/server'
 import { PrismaClient } from '@prisma/client'
+import { parseJsonBody, parseRouteId } from '../../../../../lib/validation/helpers'
+import { libroUpdateSchema } from '../../../../../lib/validation/schemas'
 
 const prisma = new PrismaClient()
 
-// DELETE /api/catalogo/[id]
 export async function DELETE(req: NextRequest) {
-  const url = new URL(req.url)
-  const id = parseInt(url.pathname.split('/').pop() || '')
-
-  if (isNaN(id)) {
-    return NextResponse.json({ error: 'ID inválido' }, { status: 400 })
-  }
+  const idResult = parseRouteId(new URL(req.url))
+  if (!idResult.ok) return idResult.response
 
   try {
     await prisma.libro.delete({
-      where: { id }
+      where: { id: idResult.id },
     })
 
     return NextResponse.json({ message: 'Eliminado correctamente' })
@@ -24,20 +21,17 @@ export async function DELETE(req: NextRequest) {
   }
 }
 
-// PUT /api/catalogo/[id]
 export async function PUT(req: NextRequest) {
-  const url = new URL(req.url)
-  const id = parseInt(url.pathname.split('/').pop() || '')
+  const idResult = parseRouteId(new URL(req.url))
+  if (!idResult.ok) return idResult.response
 
-  if (isNaN(id)) {
-    return NextResponse.json({ error: 'ID inválido' }, { status: 400 })
-  }
+  const parsed = await parseJsonBody(req, libroUpdateSchema)
+  if (!parsed.ok) return parsed.response
 
   try {
-    const data = await req.json()
     const libro = await prisma.libro.update({
-      where: { id },
-      data
+      where: { id: idResult.id },
+      data: parsed.data,
     })
 
     return NextResponse.json(libro)

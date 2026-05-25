@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma'
-import { EstadoEspera } from '@prisma/client'
+import { EstadoEspera, EstadoPrestamo } from '@prisma/client'
 
 export async function crearEspera(data: {
   asociadoId: number
@@ -67,13 +67,65 @@ export async function obtenerEsperaPorId(id: number) {
 }
 
 export async function actualizarEstadoEspera(id: number, estado: EstadoEspera) {
-  return await prisma.espera.update({
+  const espera = await prisma.espera.findUnique({
+    where: { id },
+    include: { asociado: true, libro: true },
+  })
+
+  if (!espera) {
+    throw new Error('Reserva no encontrada')
+  }
+
+  if (estado === EstadoEspera.COMPLETADA) {
+    if (espera.estado !== EstadoEspera.ACTIVA) {
+      throw new Error('Solo se pueden completar reservas activas')
+    }
+
+    return prisma.$transaction(async (tx) => {
+      const prestamoActivo = await tx.prestamo.findFirst({
+        where: { libroId: espera.libroId, estado: EstadoPrestamo.ACTIVO },
+      })
+      if (prestamoActivo) {
+        throw new Error('Este libro ya está prestado')
+      }
+
+      const prestamosVencidos = await tx.prestamo.findFirst({
+        where: { asociadoId: espera.asociadoId, estado: EstadoPrestamo.VENCIDO },
+      })
+      if (prestamosVencidos) {
+        throw new Error('El asociado tiene préstamos vencidos pendientes')
+      }
+
+      const fechaInicio = new Date()
+      const fechaFin = new Date()
+      fechaFin.setDate(fechaFin.getDate() + 31)
+
+      await tx.prestamo.create({
+        data: {
+          asociadoId: espera.asociadoId,
+          libroId: espera.libroId,
+          estado: EstadoPrestamo.ACTIVO,
+          fechaInicio,
+          fechaFin,
+        },
+      })
+
+      return tx.espera.update({
+        where: { id },
+        data: { estado: EstadoEspera.COMPLETADA },
+        include: { asociado: true, libro: true },
+      })
+    })
+  }
+
+  if (estado === EstadoEspera.CANCELADA && espera.estado !== EstadoEspera.ACTIVA) {
+    throw new Error('Solo se pueden cancelar reservas activas')
+  }
+
+  return prisma.espera.update({
     where: { id },
     data: { estado },
-    include: {
-      asociado: true,
-      libro: true
-    }
+    include: { asociado: true, libro: true },
   })
 }
 

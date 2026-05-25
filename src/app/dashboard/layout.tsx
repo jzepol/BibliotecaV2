@@ -8,7 +8,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   const user = await getUserFromToken()
 
   if (!user) {
-    redirect('/login')
+    redirect('/login?from=/dashboard')
   }
 
   return (

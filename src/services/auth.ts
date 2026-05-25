@@ -1,8 +1,6 @@
 import bcrypt from 'bcrypt'
-import jwt from 'jsonwebtoken'
 import { prisma } from '@/lib/prisma'
-
-const SECRET = process.env.JWT_SECRET || 'biblioteca-super-secreto'
+import { getJwtSecret, signJwtToken, verifyJwtToken } from '../../lib/jwt'
 
 export interface UsuarioLogin {
   email: string
@@ -18,23 +16,23 @@ export interface UsuarioRegister {
 export async function login({ email, password }: UsuarioLogin) {
   const user = await prisma.usuario.findUnique({ where: { email } })
   if (!user) {
-    throw new Error('Usuario no encontrado')
+    throw new Error('Credenciales inválidas')
   }
 
   const validPassword = await bcrypt.compare(password, user.password)
   if (!validPassword) {
-    throw new Error('Contraseña incorrecta')
+    throw new Error('Credenciales inválidas')
   }
 
-  const token = jwt.sign({ id: user.id, email: user.email }, SECRET, { expiresIn: '1d' })
-  
+  const token = await signJwtToken({ id: user.id, email: user.email })
+
   return {
     token,
     user: {
       id: user.id,
       email: user.email,
-      rol: user.rol
-    }
+      rol: user.rol,
+    },
   }
 }
 
@@ -44,32 +42,29 @@ export async function register({ email, password, rol = 'editor' }: UsuarioRegis
     throw new Error('El usuario ya existe')
   }
 
+  getJwtSecret()
   const hashedPassword = await bcrypt.hash(password, 10)
-  
+
   const user = await prisma.usuario.create({
     data: {
       email,
       password: hashedPassword,
-      rol
-    }
+      rol,
+    },
   })
 
-  const token = jwt.sign({ id: user.id, email: user.email }, SECRET, { expiresIn: '1d' })
-  
+  const token = await signJwtToken({ id: user.id, email: user.email })
+
   return {
     token,
     user: {
       id: user.id,
       email: user.email,
-      rol: user.rol
-    }
+      rol: user.rol,
+    },
   }
 }
 
-export function verifyToken(token: string) {
-  try {
-    return jwt.verify(token, SECRET) as { id: number; email: string }
-  } catch {
-    throw new Error('Token inválido')
-  }
+export async function verifyToken(token: string) {
+  return verifyJwtToken(token)
 }

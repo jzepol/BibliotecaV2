@@ -1,13 +1,21 @@
 import { NextResponse } from 'next/server'
 import { crearTaller } from '@/services/talleres'
+import { parseJsonBody } from '../../../../lib/validation/helpers'
+import { tallerSchema } from '../../../../lib/validation/schemas'
 
 export async function POST(req: Request) {
-  const body = await req.json()
+  try {
+    const parsed = await parseJsonBody(req, tallerSchema)
+    if (!parsed.ok) return parsed.response
 
-  if (!body.titulo || !body.descripcion || !body.imagenUrl || !body.fecha || !body.hora || !body.facilitador) {
-    return NextResponse.json({ error: 'Faltan campos obligatorios' }, { status: 400 })
+    const { fecha, ...rest } = parsed.data
+    const nuevoTaller = await crearTaller({
+      ...rest,
+      fecha: fecha.toISOString(),
+    })
+    return NextResponse.json(nuevoTaller)
+  } catch (error) {
+    console.error('Error al crear taller:', error)
+    return NextResponse.json({ error: 'Error al crear el taller' }, { status: 500 })
   }
-
-  const nuevoTaller = await crearTaller(body)
-  return NextResponse.json(nuevoTaller)
 }

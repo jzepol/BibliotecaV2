@@ -51,7 +51,7 @@ npm install
 Crea un archivo `.env` en la raíz del proyecto con las siguientes variables:
 ```env
 DATABASE_URL=postgresql://usuario:contraseña@localhost:5432/nombre_basedatos
-JWT_SECRET=clave_supersecreta
+JWT_SECRET=generar_con_openssl_rand_base64_48_minimo_32_caracteres
 CLOUDINARY_CLOUD_NAME=nombre_cloud
 CLOUDINARY_API_KEY=clave
 CLOUDINARY_API_SECRET=secreto
@@ -110,8 +110,8 @@ BIBLIOTECAV2/
 - [🆗] Sistema de reserva de libros (pendiente cambiar el buscador de libros y usuarios, arreglar el devolucion )
 - [🆗] Catálogo digital de libros
 - [ ] Integración con MercadoPago para pagos de membresía
-- [ ] Sistema de notificaciones por email
-- [ ] Recordatorios automáticos de vencimiento de libros
+- [🆗] Sistema de notificaciones por email
+- [🆗] Recordatorios automáticos de vencimiento de libros
 - [ ] Panel de estadísticas y reportes
 
 

@@ -1,42 +1,26 @@
-// app/api/pagos/[id]/route.ts
 import { NextRequest, NextResponse } from 'next/server'
-import { PrismaClient, Mes, EstadoPago } from '@prisma/client'
+import { PrismaClient } from '@prisma/client'
+import { parseJsonBody, parseRouteId } from '../../../../../lib/validation/helpers'
+import { updatePagoSchema } from '../../../../../lib/validation/schemas'
 
 const prisma = new PrismaClient()
 
-// PUT /api/pagos/[id]
 export async function PUT(req: NextRequest) {
-  const url = new URL(req.url)
-  const id = parseInt(url.pathname.split('/').pop() || '')
+  const idResult = parseRouteId(new URL(req.url))
+  if (!idResult.ok) return idResult.response
 
-  if (isNaN(id)) {
-    return NextResponse.json({ error: 'ID inválido' }, { status: 400 })
-  }
+  const parsed = await parseJsonBody(req, updatePagoSchema)
+  if (!parsed.ok) return parsed.response
 
-  const { mes, año, estado, comentario, comprobanteUrl } = await req.json()
-
-  // Validar que mes y estado sean valores válidos del enum
-  if (!Object.values(Mes).includes(mes)) {
-    return NextResponse.json(
-      { error: 'Mes inválido' },
-      { status: 400 }
-    )
-  }
-
-  if (!Object.values(EstadoPago).includes(estado)) {
-    return NextResponse.json(
-      { error: 'Estado inválido' },
-      { status: 400 }
-    )
-  }
+  const { mes, año, estado, comentario, comprobanteUrl } = parsed.data
 
   try {
     const pagoActualizado = await prisma.pago.update({
-      where: { id },
+      where: { id: idResult.id },
       data: {
-        mes: mes as Mes,
+        mes,
         año,
-        estado: estado as EstadoPago,
+        estado,
         comentario: comentario || '',
         comprobanteUrl: comprobanteUrl || null,
       },
@@ -45,33 +29,22 @@ export async function PUT(req: NextRequest) {
     return NextResponse.json(pagoActualizado)
   } catch (error) {
     console.error('Error al actualizar pago:', error)
-    return NextResponse.json(
-      { error: 'No se pudo actualizar el pago' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'No se pudo actualizar el pago' }, { status: 500 })
   }
 }
 
-// DELETE /api/pagos/[id]
 export async function DELETE(req: NextRequest) {
-  const url = new URL(req.url)
-  const id = parseInt(url.pathname.split('/').pop() || '')
-
-  if (isNaN(id)) {
-    return NextResponse.json({ error: 'ID inválido' }, { status: 400 })
-  }
+  const idResult = parseRouteId(new URL(req.url))
+  if (!idResult.ok) return idResult.response
 
   try {
     await prisma.pago.delete({
-      where: { id },
+      where: { id: idResult.id },
     })
 
     return NextResponse.json({ mensaje: 'Pago eliminado correctamente' })
   } catch (error) {
     console.error('Error al eliminar pago:', error)
-    return NextResponse.json(
-      { error: 'No se pudo eliminar el pago' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'No se pudo eliminar el pago' }, { status: 500 })
   }
 }

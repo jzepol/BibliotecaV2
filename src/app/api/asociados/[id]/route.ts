@@ -1,57 +1,45 @@
 import { NextResponse, NextRequest } from 'next/server'
 import { prisma } from '../../../../lib/prisma'
-
-
+import { parseJsonBody, parseRouteId } from '../../../../../lib/validation/helpers'
+import { updateAsociadoSchema } from '../../../../../lib/validation/schemas'
 
 export async function PUT(request: NextRequest) {
-  const url = new URL(request.url)
-  const id = Number(url.pathname.split('/').pop())
+  const idResult = parseRouteId(new URL(request.url))
+  if (!idResult.ok) return idResult.response
 
-  if (isNaN(id)) {
-    return NextResponse.json({ error: 'ID no proporcionado o inválido' }, { status: 400 })
-  }
+  const parsed = await parseJsonBody(request, updateAsociadoSchema)
+  if (!parsed.ok) return parsed.response
 
-  const data = await request.json()
+  const { fechaNacimiento, ...data } = parsed.data
 
   try {
     const asociadoActualizado = await prisma.asociado.update({
-      where: { id },
+      where: { id: idResult.id },
       data: {
         ...data,
-        telefono: data.telefono,
-        fechaNacimiento: new Date(data.fechaNacimiento),
+        ...(fechaNacimiento ? { fechaNacimiento: new Date(fechaNacimiento) } : {}),
       },
     })
 
     return NextResponse.json(asociadoActualizado)
   } catch (err) {
     console.error('Error actualizando asociado:', err)
-    return NextResponse.json(
-      { error: 'No se pudo actualizar el asociado' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'No se pudo actualizar el asociado' }, { status: 500 })
   }
 }
 
 export async function DELETE(request: NextRequest) {
-  const url = new URL(request.url)
-  const id = Number(url.pathname.split('/').pop())
-
-  if (isNaN(id)) {
-    return NextResponse.json({ error: 'ID no proporcionado o inválido' }, { status: 400 })
-  }
+  const idResult = parseRouteId(new URL(request.url))
+  if (!idResult.ok) return idResult.response
 
   try {
     await prisma.asociado.delete({
-      where: { id },
+      where: { id: idResult.id },
     })
 
     return NextResponse.json({ mensaje: 'Asociado eliminado correctamente' })
   } catch (err) {
     console.error('Error eliminando asociado:', err)
-    return NextResponse.json(
-      { error: 'No se pudo eliminar el asociado' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'No se pudo eliminar el asociado' }, { status: 500 })
   }
 }

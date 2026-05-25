@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { obtenerPrestamoPorId, eliminarPrestamo } from '@/services/prestamos'
 import { PrismaClient, EstadoPrestamo } from '@prisma/client'
+import { parseJsonBody, parseRouteId } from '../../../../../lib/validation/helpers'
+import { patchPrestamoSchema } from '../../../../../lib/validation/schemas'
 
 const prisma = new PrismaClient()
 
-// Función para convertir BigInt a string
 function convertirBigInt<T>(data: T): T {
   if (data === null || data === undefined) {
     return data
@@ -29,77 +30,54 @@ function convertirBigInt<T>(data: T): T {
   return data
 }
 
-// GET /api/prestamos/[id]
 export async function GET(req: NextRequest) {
-  const url = new URL(req.url)
-  const id = parseInt(url.pathname.split('/').pop() || '')
-
-  if (isNaN(id)) {
-    return NextResponse.json({ error: 'ID inválido' }, { status: 400 })
-  }
+  const idResult = parseRouteId(new URL(req.url))
+  if (!idResult.ok) return idResult.response
 
   try {
-    const prestamo = await obtenerPrestamoPorId(id)
-    
+    const prestamo = await obtenerPrestamoPorId(idResult.id)
+
     if (!prestamo) {
-      return NextResponse.json(
-        { error: 'Préstamo no encontrado' },
-        { status: 404 }
-      )
+      return NextResponse.json({ error: 'Préstamo no encontrado' }, { status: 404 })
     }
 
     return NextResponse.json(prestamo)
   } catch (error) {
     console.error('Error al obtener préstamo:', error)
-    return NextResponse.json(
-      { error: 'Error al obtener el préstamo' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Error al obtener el préstamo' }, { status: 500 })
   }
 }
 
-// DELETE /api/prestamos/[id]
 export async function DELETE(req: NextRequest) {
-  const url = new URL(req.url)
-  const id = parseInt(url.pathname.split('/').pop() || '')
-
-  if (isNaN(id)) {
-    return NextResponse.json({ error: 'ID inválido' }, { status: 400 })
-  }
+  const idResult = parseRouteId(new URL(req.url))
+  if (!idResult.ok) return idResult.response
 
   try {
-    await eliminarPrestamo(id)
+    await eliminarPrestamo(idResult.id)
     return NextResponse.json({ message: 'Préstamo eliminado correctamente' })
   } catch (error) {
     console.error('Error al eliminar préstamo:', error)
-    return NextResponse.json(
-      { error: 'Error al eliminar el préstamo' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Error al eliminar el préstamo' }, { status: 500 })
   }
 }
 
-// PATCH /api/prestamos/[id]
 export async function PATCH(req: NextRequest) {
-  const url = new URL(req.url)
-  const id = parseInt(url.pathname.split('/').pop() || '')
-
-  if (isNaN(id)) {
-    return NextResponse.json({ error: 'ID inválido' }, { status: 400 })
-  }
+  const idResult = parseRouteId(new URL(req.url))
+  if (!idResult.ok) return idResult.response
 
   try {
-    const body = await req.json()
-    // Lógica de renovación
-    if (body.accion === 'RENOVAR') {
-      const prestamo = await prisma.prestamo.findUnique({ where: { id } })
+    const parsed = await parseJsonBody(req, patchPrestamoSchema)
+    if (!parsed.ok) return parsed.response
+
+    if ('accion' in parsed.data && parsed.data.accion === 'RENOVAR') {
+      const prestamo = await prisma.prestamo.findUnique({ where: { id: idResult.id } })
       if (!prestamo) {
         return NextResponse.json({ error: 'Préstamo no encontrado' }, { status: 404 })
       }
       const nuevaFechaFin = new Date(prestamo.fechaFin || new Date())
       nuevaFechaFin.setDate(nuevaFechaFin.getDate() + 30)
       const renovado = await prisma.prestamo.update({
-        where: { id },
+        where: { id: idResult.id },
         data: {
           fechaFin: nuevaFechaFin,
           estado: 'ACTIVO',
@@ -112,31 +90,26 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json(convertirBigInt(renovado))
     }
 
-    const { estado } = body
-    if (!estado || !Object.values(EstadoPrestamo).includes(estado)) {
-      return NextResponse.json(
-        { error: 'Estado inválido' },
-        { status: 400 }
-      )
+    if (!('estado' in parsed.data)) {
+      return NextResponse.json({ error: 'Datos inválidos' }, { status: 400 })
     }
 
     const prestamo = await prisma.prestamo.update({
-      where: { id },
-      data: { estado },
+      where: { id: idResult.id },
+      data: { estado: parsed.data.estado },
       include: {
         asociado: true,
         libro: true,
       },
     })
 
-    // Si el préstamo se devuelve, registrarlo en el historial
     if (prestamo.estado === EstadoPrestamo.DEVUELTO) {
       await prisma.historialPrestamo.create({
         data: {
           asociadoId: prestamo.asociadoId,
           libroId: prestamo.libroId,
           fechaInicio: prestamo.fechaInicio,
-          fechaFin: prestamo.fechaFin || new Date(), // Usar fechaFin si existe, si no, la fecha actual
+          fechaFin: prestamo.fechaFin || new Date(),
           estadoFinal: EstadoPrestamo.DEVUELTO,
         },
       })
@@ -145,9 +118,6 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json(convertirBigInt(prestamo))
   } catch (error) {
     console.error('Error al actualizar préstamo:', error)
-    return NextResponse.json(
-      { error: 'Error al actualizar el préstamo' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Error al actualizar el préstamo' }, { status: 500 })
   }
 }

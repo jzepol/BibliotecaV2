@@ -1,26 +1,22 @@
 import { NextResponse, NextRequest } from 'next/server'
 import { PrismaClient } from '@prisma/client'
+import { parseJsonBody, parseRouteId } from '../../../../../lib/validation/helpers'
+import { noticiaSchema } from '../../../../../lib/validation/schemas'
 
 const prisma = new PrismaClient()
 
-// PUT /api/noticias/[id]
 export async function PUT(req: NextRequest) {
-  const url = new URL(req.url)
-  const id = parseInt(url.pathname.split('/').pop() || '')
+  const idResult = parseRouteId(new URL(req.url))
+  if (!idResult.ok) return idResult.response
 
-  if (isNaN(id)) {
-    return NextResponse.json({ error: 'ID inválido' }, { status: 400 })
-  }
+  const parsed = await parseJsonBody(req, noticiaSchema)
+  if (!parsed.ok) return parsed.response
 
-  const { titulo, contenido, imagenUrl } = await req.json()
-
-  if (!titulo || !contenido) {
-    return NextResponse.json({ error: 'Faltan campos obligatorios' }, { status: 400 })
-  }
+  const { titulo, contenido, imagenUrl } = parsed.data
 
   try {
     const noticia = await prisma.noticia.update({
-      where: { id },
+      where: { id: idResult.id },
       data: {
         titulo,
         contenido,
@@ -35,17 +31,12 @@ export async function PUT(req: NextRequest) {
   }
 }
 
-// DELETE /api/noticias/[id]
 export async function DELETE(req: NextRequest) {
-  const url = new URL(req.url)
-  const id = parseInt(url.pathname.split('/').pop() || '')
-
-  if (isNaN(id)) {
-    return NextResponse.json({ error: 'ID inválido' }, { status: 400 })
-  }
+  const idResult = parseRouteId(new URL(req.url))
+  if (!idResult.ok) return idResult.response
 
   try {
-    await prisma.noticia.delete({ where: { id } })
+    await prisma.noticia.delete({ where: { id: idResult.id } })
     return NextResponse.json({ mensaje: 'Noticia eliminada correctamente' })
   } catch (error) {
     console.error('Error al eliminar noticia:', error)

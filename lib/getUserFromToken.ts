@@ -1,7 +1,5 @@
 import { cookies } from 'next/headers'
-import jwt from 'jsonwebtoken'
-
-const SECRET = process.env.JWT_SECRET || 'biblioteca-super-secreto'
+import { getTokenFromRequest, verifyJwtToken } from './jwt'
 
 export async function getUserFromToken() {
   const cookieStore = await cookies()
@@ -10,8 +8,17 @@ export async function getUserFromToken() {
   if (!token) return null
 
   try {
-    const decoded = jwt.verify(token, SECRET) as { email: string; id: number }
-    return decoded
+    return await verifyJwtToken(token)
+  } catch {
+    return null
+  }
+}
+
+export async function getUserFromRequest(req: Request) {
+  const token = getTokenFromRequest(req)
+  if (!token) return null
+  try {
+    return await verifyJwtToken(token)
   } catch {
     return null
   }

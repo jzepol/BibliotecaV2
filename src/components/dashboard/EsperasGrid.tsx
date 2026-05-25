@@ -108,7 +108,7 @@ export default function EsperasGrid({ esperas, onActualizarEstado, onEliminar }:
                         <button
                           className="btn-accion completar"
                           onClick={() => onActualizarEstado(espera.id, 'COMPLETADA')}
-                          title="Marcar como completada"
+                          title="Completar reserva y crear préstamo"
                         >
                           ✅
                         </button>

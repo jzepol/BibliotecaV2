@@ -1,6 +1,8 @@
 'use client'
 
 import { useState } from 'react'
+import { libroCreateSchema } from '../../../lib/validation/schemas'
+import { formatZodError } from '../../../lib/validation/helpers'
 
 interface LibroFormProps {
   onSuccess: () => void
@@ -33,17 +35,21 @@ export default function LibrosForm({ onSuccess, onClose }: LibroFormProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!formData.titulo.trim()) return alert('El título es obligatorio')
-
-        const payload = {
+    const payload = {
       ...formData,
-      st: formData.st ? parseInt(formData.st, 10) : undefined, // solo lo manda si es válido
+      st: formData.st ? parseInt(formData.st, 10) : undefined,
+    }
+
+    const validated = libroCreateSchema.safeParse(payload)
+    if (!validated.success) {
+      alert(formatZodError(validated.error))
+      return
     }
 
     const res = await fetch('/api/catalogo', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(validated.data),
     })
 
 

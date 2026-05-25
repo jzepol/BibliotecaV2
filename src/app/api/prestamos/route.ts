@@ -1,19 +1,18 @@
 import { NextResponse, NextRequest } from 'next/server'
 import { crearPrestamo, obtenerPrestamos, obtenerPrestamosActivos } from '@/services/prestamos'
-import { EstadoPrestamo } from '@prisma/client'
+import { parseJsonBody } from '../../../../lib/validation/helpers'
+import { crearPrestamoSchema } from '../../../../lib/validation/schemas'
 
 interface ErrorConMensaje {
   message: string
   code?: string
 }
 
-// GET /api/prestamos
 export async function GET(req: NextRequest) {
   try {
     const url = new URL(req.url)
     const activos = url.searchParams.get('activos')
 
-    // 1. Actualizar préstamos vencidos
     const now = new Date()
     const prisma = (await import('@/lib/prisma')).prisma
     await prisma.prestamo.updateMany({
@@ -24,65 +23,48 @@ export async function GET(req: NextRequest) {
       data: { estado: 'VENCIDO' },
     })
 
-    let prestamos
-    if (activos === 'true') {
-      prestamos = await obtenerPrestamosActivos()
-    } else {
-      prestamos = await obtenerPrestamos()
-    }
+    const prestamos =
+      activos === 'true' ? await obtenerPrestamosActivos() : await obtenerPrestamos()
 
     return NextResponse.json(prestamos)
   } catch (error) {
     console.error('Error al obtener préstamos:', error)
-    return NextResponse.json(
-      { error: 'Error al obtener los préstamos' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Error al obtener los préstamos' }, { status: 500 })
   }
 }
 
-// POST /api/prestamos
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json()
-    const { asociadoId, libroId, estado } = body
+    const parsed = await parseJsonBody(req, crearPrestamoSchema)
+    if (!parsed.ok) return parsed.response
 
-    if (!asociadoId || !libroId) {
-      return NextResponse.json(
-        { error: 'Faltan campos obligatorios' },
-        { status: 400 }
-      )
-    }
-
-    const prestamo = await crearPrestamo(
-      Number(asociadoId),
-      Number(libroId),
-      estado as EstadoPrestamo
-    )
+    const { asociadoId, libroId, estado } = parsed.data
+    const prestamo = await crearPrestamo(asociadoId, libroId, estado)
 
     return NextResponse.json(prestamo)
   } catch (error: unknown) {
     console.error('Error al crear préstamo:', error)
-    
+
     const errorConMensaje = error as ErrorConMensaje
-    
-    // Manejo específico de errores conocidos
+
     if (errorConMensaje.message === 'Este libro ya está prestado') {
       return NextResponse.json(
         { error: 'Este libro ya está prestado actualmente. Por favor, selecciona otro libro.' },
         { status: 400 }
       )
     }
-    
+
     if (errorConMensaje.message === 'El asociado tiene préstamos vencidos pendientes') {
       return NextResponse.json(
-        { error: 'El asociado tiene préstamos vencidos. Debe regularizar su situación antes de tomar nuevos préstamos.' },
+        {
+          error:
+            'El asociado tiene préstamos vencidos. Debe regularizar su situación antes de tomar nuevos préstamos.',
+        },
         { status: 400 }
       )
     }
-    
-    // Error de base de datos (ej: foreign key constraint)
-    if (errorConMensaje.message.includes('Foreign key constraint')) {
+
+    if (errorConMensaje.message?.includes('Foreign key constraint')) {
       return NextResponse.json(
         { error: 'El asociado o libro seleccionado no existe. Por favor, verifica los datos.' },
         { status: 400 }

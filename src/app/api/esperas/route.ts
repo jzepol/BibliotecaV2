@@ -1,34 +1,31 @@
 import { NextResponse } from 'next/server'
 import { crearEspera, obtenerEsperas } from '@/services/esperas'
+import { parseJsonBody } from '../../../../lib/validation/helpers'
+import { crearEsperaSchema } from '../../../../lib/validation/schemas'
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json()
-    const { asociadoId, libroId, comentario } = body
+    const parsed = await parseJsonBody(req, crearEsperaSchema)
+    if (!parsed.ok) return parsed.response
 
-    if (!asociadoId || !libroId) {
-      return NextResponse.json({ error: 'Faltan campos obligatorios' }, { status: 400 })
-    }
-
+    const { comentario, ...rest } = parsed.data
     const nuevaEspera = await crearEspera({
-      asociadoId: Number(asociadoId),
-      libroId: Number(libroId),
-      comentario
+      ...rest,
+      comentario: comentario ?? undefined,
     })
-
     return NextResponse.json(nuevaEspera, { status: 201 })
   } catch (error: unknown) {
     console.error('Error al crear espera:', error)
-    
+
     const errorMessage = error instanceof Error ? error.message : 'Error desconocido'
-    
+
     if (errorMessage === 'Este libro ya está prestado actualmente') {
       return NextResponse.json(
         { error: 'Este libro ya está prestado actualmente. No se puede agregar a la lista de espera.' },
         { status: 400 }
       )
     }
-    
+
     if (errorMessage === 'Este libro ya está en lista de espera') {
       return NextResponse.json(
         { error: 'Este libro ya está en la lista de espera.' },
@@ -49,9 +46,6 @@ export async function GET() {
     return NextResponse.json(esperas)
   } catch (error) {
     console.error('Error al obtener esperas:', error)
-    return NextResponse.json(
-      { error: 'Error al obtener las reservas' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Error al obtener las reservas' }, { status: 500 })
   }
 }

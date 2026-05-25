@@ -16,6 +16,7 @@
     "date-fns": "^4.1.0",
     "exceljs": "^3.4.0",
     "file-saver": "^2.0.5",
+    "jose": "^6.2.3",
     "jsonwebtoken": "^9.0.2",
     "next": "^15.2.4",
     "next-cloudinary": "^6.16.0",
@@ -24,7 +25,8 @@
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-dropzone": "^14.3.8",
-    "react-icons": "^5.5.0"
+    "react-icons": "^5.5.0",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
@@ -39,6 +41,9 @@
     "eslint-config-next": "^15.2.4",
     "prisma": "^6.5.0",
     "typescript": "^5.8.2"
+  },
+  "prisma": {
+    "seed": "node prisma/seed.js"
   },
   "description": "Este proyecto es una aplicación web para la gestión y difusión de eventos, noticias y asociación de la Biblioteca Popular Antonio Esteban Agüero de Villa Mercedes, San Luis.",
   "main": "index.js",

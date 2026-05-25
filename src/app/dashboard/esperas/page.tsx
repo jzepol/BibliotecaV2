@@ -4,7 +4,6 @@ import { useState, useCallback, useEffect } from 'react'
 import { useToastContext } from '@/context/ToastContext'
 import EsperasGrid from '@/components/dashboard/EsperasGrid'
 import EsperaForm from '@/components/forms/EsperaForm'
-import { actualizarEstadoEspera, eliminarEspera } from '@/services/esperas'
 import '@/styles/components/EsperasPage.css'
 
 interface Espera {
@@ -58,20 +57,42 @@ export default function EsperasPage() {
   }, [cargarEsperas])
 
   const handleActualizarEstado = async (id: number, estado: 'ACTIVA' | 'CANCELADA' | 'COMPLETADA') => {
+    if (estado === 'CANCELADA' && !confirm('¿Cancelar esta reserva?')) {
+      return
+    }
+    if (
+      estado === 'COMPLETADA' &&
+      !confirm('¿Marcar como completada? Se registrará un préstamo activo para el socio con este libro.')
+    ) {
+      return
+    }
+
     try {
-      await actualizarEstadoEspera(id, estado)
+      const res = await fetch(`/api/esperas/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ estado }),
+      })
+      const data = await res.json()
+
+      if (!res.ok) {
+        showError('Error al actualizar', data.error || 'No se pudo actualizar el estado de la reserva')
+        return
+      }
+
       await cargarEsperas()
-      
-      const mensaje = estado === 'CANCELADA' 
-        ? 'Reserva cancelada correctamente' 
-        : estado === 'COMPLETADA' 
-        ? 'Reserva marcada como completada' 
-        : 'Reserva actualizada'
-      
+
+      const mensaje =
+        estado === 'CANCELADA'
+          ? 'Reserva cancelada correctamente'
+          : estado === 'COMPLETADA'
+            ? 'Reserva completada y préstamo registrado'
+            : 'Reserva actualizada'
+
       showSuccess('Estado actualizado', mensaje)
     } catch (error) {
       console.error('Error al actualizar estado:', error)
-      showError('Error al actualizar', 'No se pudo actualizar el estado de la reserva')
+      showError('Error al actualizar', 'No se pudo conectar con el servidor')
     }
   }
 
@@ -81,12 +102,19 @@ export default function EsperasPage() {
     }
 
     try {
-      await eliminarEspera(id)
+      const res = await fetch(`/api/esperas/${id}`, { method: 'DELETE' })
+      const data = await res.json()
+
+      if (!res.ok) {
+        showError('Error al eliminar', data.error || 'No se pudo eliminar la reserva')
+        return
+      }
+
       await cargarEsperas()
       showSuccess('Reserva eliminada', 'La reserva ha sido eliminada correctamente')
     } catch (error) {
       console.error('Error al eliminar espera:', error)
-      showError('Error al eliminar', 'No se pudo eliminar la reserva')
+      showError('Error al eliminar', 'No se pudo conectar con el servidor')
     }
   }
 

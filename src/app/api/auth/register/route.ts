@@ -1,24 +1,36 @@
-// /app/api/auth/register/route.ts
 import { NextResponse } from 'next/server'
 import bcrypt from 'bcrypt'
-import { PrismaClient } from '@prisma/client'
-
-const prisma = new PrismaClient()
+import { prisma } from '../../../../../lib/prisma'
+import { parseJsonBody } from '../../../../../lib/validation/helpers'
+import { registerSchema } from '../../../../../lib/validation/schemas'
 
 export async function POST(req: Request) {
-  const { email, password } = await req.json()
+  try {
+    const parsed = await parseJsonBody(req, registerSchema)
+    if (!parsed.ok) return parsed.response
 
-  const userExists = await prisma.usuario.findUnique({ where: { email } })
-  if (userExists) return NextResponse.json({ error: 'Usuario ya registrado' }, { status: 400 })
+    const { email, password, rol } = parsed.data
 
-  const hashedPassword = await bcrypt.hash(password, 10)
+    const userExists = await prisma.usuario.findUnique({ where: { email } })
+    if (userExists) {
+      return NextResponse.json({ error: 'Usuario ya registrado' }, { status: 400 })
+    }
 
-  const newUser = await prisma.usuario.create({
-    data: {
-      email,
-      password: hashedPassword,
-    },
-  })
+    const hashedPassword = await bcrypt.hash(password, 10)
 
-  return NextResponse.json({ user: newUser })
+    const newUser = await prisma.usuario.create({
+      data: {
+        email,
+        password: hashedPassword,
+        rol: rol ?? 'editor',
+      },
+    })
+
+    return NextResponse.json({
+      user: { id: newUser.id, email: newUser.email, rol: newUser.rol },
+    })
+  } catch (error) {
+    console.error('Error al registrar usuario:', error)
+    return NextResponse.json({ error: 'Error al registrar usuario' }, { status: 500 })
+  }
 }

@@ -1,17 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server'
-import {
-  actualizarTaller,
-  eliminarTaller
-} from '@/services/talleres'
+import { actualizarTaller, eliminarTaller } from '@/services/talleres'
+import { parseJsonBody, parseRouteId } from '../../../../../lib/validation/helpers'
+import { tallerSchema } from '../../../../../lib/validation/schemas'
 
-// PUT /api/talleres/[id]
 export async function PUT(req: NextRequest) {
-  const url = new URL(req.url)
-  const id = parseInt(url.pathname.split('/').pop() || '', 10)
-  const data = await req.json()
+  const idResult = parseRouteId(new URL(req.url))
+  if (!idResult.ok) return idResult.response
+
+  const parsed = await parseJsonBody(req, tallerSchema)
+  if (!parsed.ok) return parsed.response
 
   try {
-    const actualizado = await actualizarTaller(id, data)
+    const { fecha, ...rest } = parsed.data
+    const actualizado = await actualizarTaller(idResult.id, {
+      ...rest,
+      fecha: fecha.toISOString(),
+    })
     return NextResponse.json(actualizado)
   } catch (error) {
     console.error(error)
@@ -19,13 +23,12 @@ export async function PUT(req: NextRequest) {
   }
 }
 
-// DELETE /api/talleres/[id]
 export async function DELETE(req: NextRequest) {
-  const url = new URL(req.url)
-  const id = parseInt(url.pathname.split('/').pop() || '', 10)
+  const idResult = parseRouteId(new URL(req.url))
+  if (!idResult.ok) return idResult.response
 
   try {
-    await eliminarTaller(id)
+    await eliminarTaller(idResult.id)
     return NextResponse.json({ mensaje: 'Taller eliminado' })
   } catch (error) {
     console.error(error)
