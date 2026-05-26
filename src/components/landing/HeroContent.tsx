@@ -21,7 +21,7 @@ export default function HeroContent() {
         ¡Quiero asociarme!
       </a>
 
-      <div className="hero-servicios">
+     {/*  <div className="hero-servicios">
         <div className="hero-servicio-card">
           <span className="hero-servicio-icono" aria-hidden>
             <FiBookOpen />
@@ -43,7 +43,7 @@ export default function HeroContent() {
           <h3>Catálogo</h3>
           <p>Miles de títulos para explorar, consultar y descubrir.</p>
         </div>
-      </div>
+      </div> */}
     </div>
   )
 }
