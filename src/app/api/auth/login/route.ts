@@ -12,11 +12,14 @@ import {
 import { formatZodError } from '../../../../../lib/validation/helpers'
 import { loginSchema } from '../../../../../lib/validation/schemas'
 
-function resolveRedirectUrl(req: Request, fromParam: string | null): URL {
-  const base = new URL(req.url)
-  const destino =
-    fromParam?.startsWith('/dashboard') ? fromParam : '/dashboard'
-  return new URL(destino, base.origin)
+function resolveRedirectPath(fromParam: string | null): string {
+  return fromParam?.startsWith('/dashboard') ? fromParam : '/dashboard'
+}
+
+function buildLoginErrorPath(error: string, fromParam?: string | null): string {
+  const params = new URLSearchParams({ error })
+  if (fromParam) params.set('from', fromParam)
+  return `/login?${params.toString()}`
 }
 
 async function parseCredentials(
@@ -57,10 +60,7 @@ export async function POST(req: Request) {
   if (rateCheck.limited) {
     const message = 'Demasiados intentos. Intentá de nuevo más tarde.'
     if (wantsRedirect) {
-      const loginUrl = new URL('/login', req.url)
-      loginUrl.searchParams.set('error', message)
-      if (fromParam) loginUrl.searchParams.set('from', fromParam)
-      return NextResponse.redirect(loginUrl)
+      return NextResponse.redirect(buildLoginErrorPath(message, fromParam))
     }
     return NextResponse.json(
       { error: message },
@@ -78,9 +78,9 @@ export async function POST(req: Request) {
   } catch (err) {
     console.error('JWT_SECRET no configurado:', err)
     if (wantsRedirect) {
-      const loginUrl = new URL('/login', req.url)
-      loginUrl.searchParams.set('error', 'Servidor mal configurado (JWT_SECRET)')
-      return NextResponse.redirect(loginUrl)
+      return NextResponse.redirect(
+        buildLoginErrorPath('Servidor mal configurado (JWT_SECRET)')
+      )
     }
     return NextResponse.json({ error: 'Servidor mal configurado' }, { status: 500 })
   }
@@ -89,10 +89,9 @@ export async function POST(req: Request) {
 
   if (!credentials.ok) {
     if (wantsRedirect) {
-      const loginUrl = new URL('/login', req.url)
-      loginUrl.searchParams.set('error', credentials.message)
-      if (fromParam) loginUrl.searchParams.set('from', fromParam)
-      return NextResponse.redirect(loginUrl)
+      return NextResponse.redirect(
+        buildLoginErrorPath(credentials.message, fromParam)
+      )
     }
     return NextResponse.json({ error: credentials.message }, { status: 400 })
   }
@@ -107,10 +106,7 @@ export async function POST(req: Request) {
     recordLoginFailure(ip)
     const message = 'Credenciales inválidas'
     if (wantsRedirect) {
-      const loginUrl = new URL('/login', req.url)
-      loginUrl.searchParams.set('error', message)
-      if (fromParam) loginUrl.searchParams.set('from', fromParam)
-      return NextResponse.redirect(loginUrl)
+      return NextResponse.redirect(buildLoginErrorPath(message, fromParam))
     }
     return NextResponse.json({ error: message }, { status: 401 })
   }
@@ -121,7 +117,7 @@ export async function POST(req: Request) {
   const cookieOptions = getAuthCookieOptions(req.url)
 
   if (wantsRedirect) {
-    const response = NextResponse.redirect(resolveRedirectUrl(req, fromParam))
+    const response = NextResponse.redirect(resolveRedirectPath(fromParam))
     response.cookies.set('token', token, cookieOptions)
     return response
   }
