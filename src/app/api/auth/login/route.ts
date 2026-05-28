@@ -12,14 +12,24 @@ import {
 import { formatZodError } from '../../../../../lib/validation/helpers'
 import { loginSchema } from '../../../../../lib/validation/schemas'
 
-function resolveRedirectPath(fromParam: string | null): string {
-  return fromParam?.startsWith('/dashboard') ? fromParam : '/dashboard'
+// ✅ Función corregida - ahora devuelve siempre URL absoluta
+function getBaseUrl(req: Request): string {
+  const proto = req.headers.get('x-forwarded-proto') || 'https'
+  const host = req.headers.get('x-forwarded-host') || req.headers.get('host') || 'biblioaguero.com.ar'
+  return `${proto}://${host}`
 }
 
-function buildLoginErrorPath(error: string, fromParam?: string | null): string {
+function resolveRedirectUrl(fromParam: string | null, req: Request): URL {
+  const base = getBaseUrl(req)
+  const destino = fromParam?.startsWith('/dashboard') ? fromParam : '/dashboard'
+  return new URL(destino, base)
+}
+
+function buildLoginErrorPath(error: string, fromParam?: string | null, req?: Request): URL {
+  const base = req ? getBaseUrl(req) : 'https://biblioaguero.com.ar'
   const params = new URLSearchParams({ error })
   if (fromParam) params.set('from', fromParam)
-  return `/login?${params.toString()}`
+  return new URL(`/login?${params.toString()}`, base)
 }
 
 async function parseCredentials(
@@ -60,7 +70,7 @@ export async function POST(req: Request) {
   if (rateCheck.limited) {
     const message = 'Demasiados intentos. Intentá de nuevo más tarde.'
     if (wantsRedirect) {
-      return NextResponse.redirect(buildLoginErrorPath(message, fromParam))
+      return NextResponse.redirect(buildLoginErrorPath(message, fromParam, req))
     }
     return NextResponse.json(
       { error: message },
@@ -78,9 +88,7 @@ export async function POST(req: Request) {
   } catch (err) {
     console.error('JWT_SECRET no configurado:', err)
     if (wantsRedirect) {
-      return NextResponse.redirect(
-        buildLoginErrorPath('Servidor mal configurado (JWT_SECRET)')
-      )
+      return NextResponse.redirect(buildLoginErrorPath('Servidor mal configurado (JWT_SECRET)', undefined, req))
     }
     return NextResponse.json({ error: 'Servidor mal configurado' }, { status: 500 })
   }
@@ -89,9 +97,7 @@ export async function POST(req: Request) {
 
   if (!credentials.ok) {
     if (wantsRedirect) {
-      return NextResponse.redirect(
-        buildLoginErrorPath(credentials.message, fromParam)
-      )
+      return NextResponse.redirect(buildLoginErrorPath(credentials.message, fromParam, req))
     }
     return NextResponse.json({ error: credentials.message }, { status: 400 })
   }
@@ -106,7 +112,7 @@ export async function POST(req: Request) {
     recordLoginFailure(ip)
     const message = 'Credenciales inválidas'
     if (wantsRedirect) {
-      return NextResponse.redirect(buildLoginErrorPath(message, fromParam))
+      return NextResponse.redirect(buildLoginErrorPath(message, fromParam, req))
     }
     return NextResponse.json({ error: message }, { status: 401 })
   }
@@ -117,7 +123,8 @@ export async function POST(req: Request) {
   const cookieOptions = getAuthCookieOptions(req.url)
 
   if (wantsRedirect) {
-    const response = NextResponse.redirect(resolveRedirectPath(fromParam))
+    const redirectUrl = resolveRedirectUrl(fromParam, req)
+    const response = NextResponse.redirect(redirectUrl)
     response.cookies.set('token', token, cookieOptions)
     return response
   }
