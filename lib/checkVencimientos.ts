@@ -43,7 +43,7 @@ export async function checkVencimientos() {
       const estaVencido = fechaFin && fechaFin < hoy
 
       const subject = estaVencido
-        ? '📚 ¡Hola! Tenés un libro pendiente de devolución'
+        ? '¡Hola! Tenés un libro pendiente de devolución'
         : '📖 Te recordamos tu préstamo de libro'
 
       const mensaje = estaVencido
@@ -52,8 +52,11 @@ export async function checkVencimientos() {
            <div style="margin-top: 10px; background-color: #f1f3f5; padding: 10px; border-radius: 5px;">
              <p style="margin: 0;"><strong>🕒 Horarios de Atención:</strong></p>
              <ul style="margin: 5px 0 0 15px; padding: 0;">
-               <li><strong>Mañana:</strong> Lunes y Martes de 10:00 a 13:00 hs</li>
-               <li><strong>Tarde:</strong> Lunes a Viernes de 16:00 a 19:00 hs</li>
+               <li><strong>Mañana:</strong> Lunes de 09:00 a 12:00 hs</li>
+               <li><strong>Mañana:</strong> Viernes de 10:00 a 13:00 hs</li>
+               <li><strong>Tarde:</strong> Lunes y Viernes de 17:00 a 20:00 hs</li>
+               <li><strong>Tarde:</strong> Martes y Miercoles de 16:00 a 19:00 hs</li>
+               <li><strong>Tarde:</strong> Sabado de 14:30 a 17:30 hs</li>
              </ul>
            </div>`
         : `<p>Solo queríamos recordarte que el libro <strong>"${prestamo.libro.titulo}"</strong> tiene como fecha de devolución el <strong>${fechaFin?.toLocaleDateString('es-AR')}</strong>.</p>
