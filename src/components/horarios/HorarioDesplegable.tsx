@@ -18,9 +18,12 @@ export default function HorarioDesplegable() {
       </button>
       {visible && (
         <div className="horario-panel">
-          <h3>📚 Horarios de Atención</h3>
-          <p><strong>Mañana</strong>:<br />Lunes y Martes<br />10:00 a 13:00 hs</p>
-          <p><strong>Tarde</strong>:<br />Lunes,Martes, Miércoles, Jueves, Viernes<br />16:00 a 19:00 hs</p>
+          <h3>🕒 Horarios de Atención</h3>
+          <p><strong>Mañana</strong>:<br />Lunes<br />09:00 a 12:00 hs</p>
+          <p><strong>Mañana</strong>:<br />Viernes<br />10:00 a 13:00 hs</p>
+          <p><strong>Tarde</strong>:<br />Lunes y Viernes<br />17:00 a 20:00 hs</p>
+          <p><strong>Tarde</strong>:<br />Martes y Miércoles<br />16:00 a 19:00 hs</p>
+          <p><strong>Tarde</strong>:<br />Sábado<br />14:30 a 17:00 hs</p>
         </div>
       )}
     </div>
